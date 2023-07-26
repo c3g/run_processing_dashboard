@@ -76,7 +76,10 @@ def descramble_avgDepth(id, project_dict, general_multiqc, numSamples):
             sumDepth += general_multiqc[sample]["Alignment Metrics_mqc-generalstats-alignment_metrics-MeanCoverage"]
         else:
             numSamples -= 1
-    avgDepth = round(sumDepth/numSamples, 2)
+    if numSamples >0:
+        avgDepth = round(sumDepth/numSamples, 2)
+    else:
+        avgDepth = 0
 
     return avgDepth
 
@@ -87,8 +90,11 @@ def descramble_avgYield(id, project_dict, general_multiqc, numSamples):
             sumYield += general_multiqc[sample]["FastP_mqc-generalstats-fastp-yield"]
         else:
             numSamples -= 1
-    avgYield = round(sumYield/numSamples, 2)
-
+    if numSamples >0:
+        avgYield = round(sumYield/numSamples, 2)
+    else:
+        avgYield = 0
+    
     return avgYield
 
 def descramble_avgQ30(id, project_dict, general_multiqc, numSamples):
@@ -98,8 +104,11 @@ def descramble_avgQ30(id, project_dict, general_multiqc, numSamples):
             sumQ30 += general_multiqc[sample]["FastP_mqc-generalstats-fastp-q30_rate"]
         else:
             numSamples -= 1
-    avgQ30 = round(sumQ30/numSamples, 2)
-
+    if numSamples >0:
+        avgQ30 = round(sumQ30/numSamples, 2)
+    else:
+        avgQ30 = 0
+    
     return avgQ30
 
 def descramble_avgDup(id, project_dict, general_multiqc, numSamples):
@@ -109,7 +118,10 @@ def descramble_avgDup(id, project_dict, general_multiqc, numSamples):
             sumDup += general_multiqc[sample]["FastP_mqc-generalstats-fastp-Duplication"]
         else:
             numSamples -= 1
-    avgDup = round(sumDup/numSamples, 2)
+    if numSamples >0:
+        avgDup = round(sumDup/numSamples, 2)
+    else:
+        avgDup = 0
 
     return avgDup
 
@@ -120,7 +132,10 @@ def descramble_avgVCFDepth(id, project_dict, vcf_stats, numSamples):
             sumVCFDepth += vcf_stats[sample]["AVG_DP"]
         else:
             numSamples -= 1
-    avgVCFDepth = round(sumVCFDepth/numSamples, 2)
+    if numSamples >0:
+        avgVCFDepth = round(sumVCFDepth/numSamples, 2)
+    else:
+        avgVCFDepth = 0
 
     return avgVCFDepth
 
