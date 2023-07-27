@@ -69,6 +69,15 @@ def descramble_metrics(id, project_dict, general_multiqc, report_stats, vcf_stat
 
 # ==== Metric calculations ====
 
+# prevents division by 0
+def check0(sumMetric, numSamples):
+    if numSamples >0:
+        avgMetric = round(sumMetric/numSamples, 2)
+    else:
+        avgMetric = None
+    return avgMetric
+
+# calculates average depth
 def descramble_avgDepth(id, project_dict, general_multiqc, numSamples):
     sumDepth = 0
     for sample in project_dict[id]:
@@ -76,11 +85,7 @@ def descramble_avgDepth(id, project_dict, general_multiqc, numSamples):
             sumDepth += general_multiqc[sample]["Alignment Metrics_mqc-generalstats-alignment_metrics-MeanCoverage"]
         else:
             numSamples -= 1
-    if numSamples >0:
-        avgDepth = round(sumDepth/numSamples, 2)
-    else:
-        avgDepth = 0
-
+    avgDepth = check0(sumDepth, numSamples)
     return avgDepth
 
 def descramble_avgYield(id, project_dict, general_multiqc, numSamples):
@@ -90,11 +95,7 @@ def descramble_avgYield(id, project_dict, general_multiqc, numSamples):
             sumYield += general_multiqc[sample]["FastP_mqc-generalstats-fastp-yield"]
         else:
             numSamples -= 1
-    if numSamples >0:
-        avgYield = round(sumYield/numSamples, 2)
-    else:
-        avgYield = 0
-    
+    avgYield = check0(sumYield, numSamples)
     return avgYield
 
 def descramble_avgQ30(id, project_dict, general_multiqc, numSamples):
@@ -104,11 +105,7 @@ def descramble_avgQ30(id, project_dict, general_multiqc, numSamples):
             sumQ30 += general_multiqc[sample]["FastP_mqc-generalstats-fastp-q30_rate"]
         else:
             numSamples -= 1
-    if numSamples >0:
-        avgQ30 = round(sumQ30/numSamples, 2)
-    else:
-        avgQ30 = 0
-    
+    avgQ30 = check0(sumQ30, numSamples)
     return avgQ30
 
 def descramble_avgDup(id, project_dict, general_multiqc, numSamples):
@@ -118,11 +115,7 @@ def descramble_avgDup(id, project_dict, general_multiqc, numSamples):
             sumDup += general_multiqc[sample]["FastP_mqc-generalstats-fastp-Duplication"]
         else:
             numSamples -= 1
-    if numSamples >0:
-        avgDup = round(sumDup/numSamples, 2)
-    else:
-        avgDup = 0
-
+    avgDup = check0(sumDup, numSamples)
     return avgDup
 
 def descramble_avgVCFDepth(id, project_dict, vcf_stats, numSamples):
@@ -132,11 +125,7 @@ def descramble_avgVCFDepth(id, project_dict, vcf_stats, numSamples):
             sumVCFDepth += vcf_stats[sample]["AVG_DP"]
         else:
             numSamples -= 1
-    if numSamples >0:
-        avgVCFDepth = round(sumVCFDepth/numSamples, 2)
-    else:
-        avgVCFDepth = 0
-
+    avgVCFDepth = check0(sumVCFDepth, numSamples)
     return avgVCFDepth
 
 def descramble_sumBases(id, project_dict, report_stats):
