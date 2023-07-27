@@ -3,7 +3,6 @@
 library(shiny)
 library(dplyr)
 library(RSQLite)
-library(ggplot2)
 library(highcharter)
 library(shinythemes)
 library(DT)
@@ -155,13 +154,13 @@ server <- function(input, output) {
   summaryTable <- reactive({
     projects <- n_distinct(runsdf()$project_id)
     runs <- n_distinct(runsdf()$run)
-    samples <- sum(runsdf()$numSamples)
-    depth <- mean(runsdf()$avgDepth)
-    yield <- mean(runsdf()$avgYield)
-    q30 <- mean(runsdf()$avgQ30)
-    bases <- format(sum(runsdf()$sumBases)/1000000, 2)
-    dupRate <- mean(runsdf()$avgDup)
-    VCFDepth <- mean(runsdf()$avgVCFDepth)
+    samples <- sum(runsdf()$numSamples, na.rm = T)
+    depth <- mean(runsdf()$avgDepth, na.rm = T)
+    yield <- mean(runsdf()$avgYield, na.rm = T)
+    q30 <- mean(runsdf()$avgQ30, na.rm = T)
+    bases <- format(sum(runsdf()$sumBases, na.rm = T)/1000000, 2)
+    dupRate <- mean(runsdf()$avgDup, na.rm = T)
+    VCFDepth <- mean(runsdf()$avgVCFDepth, na.rm = T)
     
     summaryTable <- data.frame(projects, runs, samples, bases, depth, yield, q30, dupRate, VCFDepth) 
     newCols <- c("Number of projects", "Number of runs", "Total samples",
@@ -180,13 +179,13 @@ server <- function(input, output) {
     projectTable <- runsdf() %>% group_by(project_id) %>% 
       summarise(
         runs = n_distinct(run),
-        samples = sum(numSamples),
-        bases = format(sum(runsdf()$sumBases)/1000000, 2),
-        depth = mean(avgDepth),
-        yield = mean(avgYield),
-        q30 = mean(avgQ30),
-        dupRate = mean(avgDup),
-        VCFDepth = mean(runsdf()$avgVCFDepth)
+        samples = sum(numSamples, na.rm = T),
+        bases = format(sum(sumBases, na.rm = T)/1000000, 2),
+        depth = mean(avgDepth, na.rm = T),
+        yield = mean(avgYield, na.rm = T),
+        q30 = mean(avgQ30, na.rm = T),
+        dupRate = mean(avgDup, na.rm = T),
+        VCFDepth = mean(avgVCFDepth, na.rm = T)
       )
     
     newCols <- c("Project ID", "Number of runs", "Total samples",
@@ -206,13 +205,13 @@ server <- function(input, output) {
     instrumentTable <- runsdf() %>% group_by(instrument) %>% 
       summarise(
         runs = n_distinct(run),
-        samples = sum(numSamples),
-        bases = format(sum(runsdf()$sumBases)/1000000, 2),
-        depth = mean(avgDepth),
-        yield = mean(avgYield),
-        q30 = mean(avgQ30),
-        dupRate = mean(avgDup),
-        VCFDepth = mean(runsdf()$avgVCFDepth)
+        samples = sum(numSamples, na.rm = T),
+        bases = format(sum(sumBases, na.rm = T)/1000000, 2),
+        depth = mean(avgDepth, na.rm = T),
+        yield = mean(avgYield, na.rm = T),
+        q30 = mean(avgQ30, na.rm = T),
+        dupRate = mean(avgDup, na.rm = T),
+        VCFDepth = mean(avgVCFDepth, na.rm = T)
       )
     
     newCols <- c("Instrument ID", "Number of runs", "Total samples",
@@ -232,13 +231,13 @@ server <- function(input, output) {
     assayTable <- runsdf() %>% group_by(seqtype) %>% 
       summarise(
         runs = n_distinct(run),
-        samples = sum(numSamples),
-        bases = format(sum(runsdf()$sumBases)/1000000, 2),
-        depth = mean(avgDepth),
-        yield = mean(avgYield),
-        q30 = mean(avgQ30),
-        dupRate = mean(avgDup),
-        VCFDepth = mean(runsdf()$avgVCFDepth)
+        samples = sum(numSamples, na.rm = T),
+        bases = format(sum(sumBases, na.rm = T)/1000000, 2),
+        depth = mean(avgDepth, na.rm = T),
+        yield = mean(avgYield, na.rm = T),
+        q30 = mean(avgQ30, na.rm = T),
+        dupRate = mean(avgDup, na.rm = T),
+        VCFDepth = mean(avgVCFDepth, na.rm = T)
       )
     
     newCols <- c("Sequencing type", "Number of runs", "Total samples",
