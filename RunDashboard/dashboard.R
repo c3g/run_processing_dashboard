@@ -60,12 +60,17 @@ ui <- fluidPage(
                     "Average Q30" = "avgQ30",
                     "Average VCF Depth" = "avgVCFDepth")),
       
+      checkboxInput(
+        inputId = "zero",
+        label = "Set y-axis to start at 0",
+        value = FALSE),
+      
     ),
     
     # Outputs ------------------------------------------------------------------
     
     mainPanel(
-      width = 9,
+      width = 8,
       highchartOutput("mainPlot"),
       
       # Manages tabs
@@ -125,6 +130,7 @@ server <- function(input, output) {
                dateTimeLabelFormats = list(day = '%y-%m-%d'), 
                title = list(text = "Date"))
     
+    # switches the y label depending on metric selected
     y_label <- switch (input$y,
                        numSamples = "Number of samples sequenced",
                        sumBases = "Number of bases sequenced in millions of bases",
@@ -135,12 +141,22 @@ server <- function(input, output) {
                        avgVCFDepth = "Average depth at sites in VCF file"
     )
     
+    #shows data when hovered
     tooltip <- paste("Date: {point.x:%y-%m-%d} <br>",
                      y_label,
                      ": {point.y}")
     
+    # Sets y-axis to 0 if option selected
+    if (input$zero){
+      hc <- hc %>%
+        hc_yAxis(title = list(text = y_label), min = 0)
+    } else {
+      hc <- hc %>%
+        hc_yAxis(title = list(text = y_label))
+    }
+    
+    # formats labels and subtitle
     hc <- hc %>%
-      hc_yAxis(title = list(text = y_label)) %>%
       hc_subtitle(text = paste(y_label, "over time from", 
                                selected_dates())) %>%
       hc_title(text = y_label) %>%
