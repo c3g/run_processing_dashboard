@@ -2,9 +2,12 @@
 Extracts run metrics from multiQC json files, stores them in a database, and displays them in a dashboard
 
 ## Usage
+### Data extraction
+
 ### Setting up
 ### Importing data to database
 ### Dashboard
+Open dashboard.R in Rstudio, then click on Run App on top right of script. Need to have shiny installed.
 
 ## Data sources and calculations
 ### Extraction
