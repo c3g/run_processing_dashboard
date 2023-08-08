@@ -1,5 +1,10 @@
 FROM rocker/r-ver:4.3.0
 
+## Comment 
+# It will be simpler if you add /RunDashboard before the 2 paths below, docker will be run in the root of the directory.
+# COPY /RunDashboard/dashboard.R /app/
+# COPY /RunDashboard/data/runData.db /app/
+
 COPY dashboard.R /app/
 COPY data/runData.db /app/
 
