@@ -1,19 +1,26 @@
 FROM rocker/r-ver:4.3.0
 
-## Comment 
-# It will be simpler if you add /RunDashboard before the 2 paths below, docker will be run in the root of the directory.
-# COPY /RunDashboard/dashboard.R /app/
-# COPY /RunDashboard/data/runData.db /app/
+LABEL maintainer="USER huang.jie_ying@computationalgenomics.ca"
 
-COPY dashboard.R /app/
-COPY data/runData.db /app/
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    sudo \
+    libcurl4-gnutls-dev \
+    libcairo2-dev \
+    libxt-dev \
+    libssl-dev \
+    libssh2-1-dev \
+    && rm -rf /var/lib/apt/lists/*
 
-RUN R -e "install.packages('shiny', dependencies=TRUE, repos='http://cran.rstudio.com')"
-RUN R -e "install.packages('shinythemes', dependencies=TRUE, repos='http://cran.rstudio.com')"
-RUN R -e "install.packages('highcharter', dependencies=TRUE, repos='http://cran.rstudio.com')"
-RUN R -e "install.packages('ggplot', dependencies=TRUE, repos='http://cran.rstudio.com')"
-RUN R -e "install.packages('RSQlite', dependencies=TRUE, repos='http://cran.rstudio.com')"
-RUN R -e "install.packages('dplyr', dependencies=TRUE, repos='http://cran.rstudio.com')"
-RUN R -e "install.packages('DT', dependencies=TRUE, repos='http://cran.rstudio.com')"
+RUN R -e "install.packages(c('shiny','shinythemes', 'highcharter','ggplot','RSQlite','dplyr','DT'))"
 
-CMD R -e "source('/app/dashboard.R')"
+# adds user 
+RUN addgroup --system app \
+    && adduser --system --ingroup app app
+# changes workdir to home folder of app user
+WORKDIR /home/app
+
+COPY /RunDashboard/data/runData.db .
+COPY /RunDashboard/dashboard.R .
+
+CMD ["R", "-e", "shiny::runApp('/home/app'), host='0.0.0.0', port=3838"]
+EXPOSE 3838
