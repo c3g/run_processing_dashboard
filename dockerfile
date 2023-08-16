@@ -19,8 +19,8 @@ RUN addgroup --system app \
 # changes workdir to home folder of app user
 WORKDIR /home/app
 
-COPY /RunDashboard/data/runData.db .
-COPY /RunDashboard/dashboard.R .
+COPY /RunDashboard/data/runData.db /home/app
+COPY /RunDashboard/dashboard.R /home/app
 
 CMD ["R", "-e", "shiny::runApp('/home/app', host='0.0.0.0', port=3838)"]
 EXPOSE 3838
