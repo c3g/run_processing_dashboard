@@ -20,7 +20,7 @@ RUN addgroup --system app \
 WORKDIR /home/app
 
 COPY /RunDashboard/data/runData.db /home/app
-COPY /RunDashboard/dashboard.R /home/app
+COPY /RunDashboard/app.R /home/app
 
 CMD ["R", "-e", "shiny::runApp('/home/app', host='0.0.0.0', port=3838)"]
 EXPOSE 3838
