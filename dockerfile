@@ -11,7 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libssh2-1-dev \
     && rm -rf /var/lib/apt/lists/*
 
-RUN R -e "install.packages(c('shiny','shinythemes', 'highcharter','ggplot','RSQlite','dplyr','DT'), repos='http://cran.us.r-project.org/')"
+RUN R -e "install.packages(c('shiny','shinythemes', 'highcharter','ggplot','RSQLite','dplyr','DT'), repos='http://cran.us.r-project.org/')"
 
 # adds user 
 RUN addgroup --system app \
