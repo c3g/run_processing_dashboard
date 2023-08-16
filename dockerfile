@@ -22,5 +22,5 @@ WORKDIR /home/app
 COPY /RunDashboard/data/runData.db .
 COPY /RunDashboard/dashboard.R .
 
-CMD ["R", "-e", "shiny::runApp('/home/app', host='0.0.0.0', port=3838")]
+CMD ["R", "-e", "shiny::runApp('/home/app', host='0.0.0.0', port=3838)"]
 EXPOSE 3838
