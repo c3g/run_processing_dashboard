@@ -1,4 +1,4 @@
-FROM rocker/r-ver:4.3.0
+FROM rocker/r-ver:4.3.1
 
 LABEL maintainer="USER huang.jie_ying@computationalgenomics.ca"
 
@@ -11,7 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libssh2-1-dev \
     && rm -rf /var/lib/apt/lists/*
 
-RUN R -e "install.packages(c('shiny','shinythemes', 'highcharter','ggplot','RSQLite','dplyr','DT'))"
+RUN R -e "install.packages(c('shiny','shinythemes', 'highcharter','ggplot','RSQLite','dplyr','DT'), dependencies=TRUE)"
 
 # adds user 
 RUN addgroup --system app \
@@ -19,8 +19,11 @@ RUN addgroup --system app \
 # changes workdir to home folder of app user
 WORKDIR /home/app
 
-COPY /RunDashboard/data/runData.db /home/app
-COPY /RunDashboard/app.R /home/app
+COPY RunDashboard/data/runData.db /home/app
+COPY RunDashboard/app.R /home/app
+
+#changes user
+USER app
 
 CMD ["R", "-e", "shiny::runApp('/home/app', host='0.0.0.0', port=3838)"]
 EXPOSE 3838
