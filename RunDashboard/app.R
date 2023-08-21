@@ -8,7 +8,7 @@ library(shinythemes)
 library(DT)
 
 # Database connect -----
-con <- dbConnect(RSQLite::SQLite(), "runData.db")
+con <- dbConnect(RSQLite::SQLite(), "/home/app/data/runData.db")
 alldf <- dbGetQuery(con, 'SELECT * FROM runs')
 alldf$seqDate <- as.Date(alldf$seqDate)
 dbDisconnect(con)
