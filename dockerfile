@@ -15,7 +15,7 @@ RUN R -e "install.packages('highcharter', repos='http://cran.rstudio.com/')"
 
 WORKDIR /home/app/
 
-COPY RunDashboard/data/runData.db /home/app
+COPY RunDashboard/data/runData.db /home/app/data
 COPY RunDashboard/app.R /home/app
 
 CMD ["R", "-e", "shiny::runApp('/home/app', host='0.0.0.0', port=3838)"]
