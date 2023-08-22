@@ -10,7 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libssl-dev \
     libssh2-1-dev \
     libxml2-dev
-RUN R -e "install.packages(c('shiny','shinythemes','ggplot','RSQLite','dplyr','DT'))"
+RUN R -e "install.packages(c('shiny','shinythemes','ggplot','DBI','dplyr','DT','RPostgres'))"
 RUN R -e "install.packages('highcharter', repos='http://cran.rstudio.com/')"
 
 WORKDIR /home/app/
