@@ -2,14 +2,20 @@
 
 library(shiny)
 library(dplyr)
-library(RSQLite)
 library(highcharter)
 library(shinythemes)
 library(DT)
+library(DBI)
+library(RPostgres)
 
 # Database connect -----
-con <- dbConnect(RSQLite::SQLite(), "/home/app/data/runData.db")
-alldf <- dbGetQuery(con, 'SELECT * FROM runs')
+con <- DBI::dbConnect(RPostgres::Postgres(),
+                      host = "",
+                      dbname = "",
+                      user = "",
+                      password = "",
+                      port = 0)
+alldf <- DBI::dbGetQuery(con, 'SELECT * FROM runs')
 alldf$seqDate <- as.Date(alldf$seqDate)
 dbDisconnect(con)
 
