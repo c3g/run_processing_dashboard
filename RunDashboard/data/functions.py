@@ -10,9 +10,9 @@ host="your_db_host"
 port="your_db_port"
 
 # ========================== extraction of multiqc data ================================
-def descrambler(path):
+def descrambler(road):
     # data prep
-    with open(path) as json_data:
+    with open(road) as json_data:
         data = json.load(json_data)
     (header, general_multiqc, report_stats, project_id_data, vcf_stats) = poach(data) #separates json into chunks that will be used
     (run, instrument, flowcell, seqtype, date) = descramble_header(header, data) #extracts header data
@@ -27,6 +27,7 @@ def descrambler(path):
         context(runData)
         check(runData)
 
+# separates json into chunks
 def poach(data):
     header = data['config_report_header_info'] #contains metadata
     general_multiqc = data['report_saved_raw_data']['multiqc_general_stats'] #contains metrics
@@ -41,8 +42,8 @@ def descramble_header(header, data):
     instrument = header[1]['Instrument']
     flowcell = header[2]['Flowcell']
     seqtype = header[3]['Seqtype']
-    pathName = data['config_analysis_dir']
-    date = (((pathName[0].split('/'))[-1]).split('_'))[0]
+    roadName = data['config_analysis_dir']
+    date = (((roadName[0].split('/'))[-1]).split('_'))[0]
     date = datetime.strptime(date, '%y%m%d')
     date = date.date()
     return [run, instrument, flowcell, seqtype, date]
@@ -187,6 +188,12 @@ def get(runData):
     except psycopg2.Error as coyote:
         print (coyote)
 
+def getRun(runData):
+    pass
+
+def getEntry(entryData):
+    pass
+
 # Adds run results into database
 def add(runData):
     try:
@@ -199,6 +206,12 @@ def add(runData):
     except psycopg2.Error as coyote:
         print(coyote)
 
+def addRun(runData):
+    pass
+
+def addEntry(entryData):
+    pass
+
 # Deletes run from database
 def delete(runData):
     entry_id = runData[0]
@@ -210,6 +223,12 @@ def delete(runData):
     except psycopg2.Error as coyote:
         print (coyote)
 
+def deleteRun(runData):
+    pass
+
+def deleteEntry(entryData):
+    pass
+
 # Replaces a run that's already in the database
 def replace(runData):
     try:
@@ -217,3 +236,9 @@ def replace(runData):
         add(runData)
     except psycopg2.Error as coyote:
         print (coyote)
+
+def replaceRun(runData):
+    pass
+
+def replaceEntry(entryData):
+    pass
