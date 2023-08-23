@@ -34,15 +34,15 @@
     shell: docker image ls -q | xargs -I {} docker image rm -f {}
     when: not docker_valid.failed
 
-  - name: Retrieve SingleCellInterface and verify if the cheksum is okay
+  - name: Retrieve run_processing_dashboard and verify if the cheksum is okay
     git:
-      repo: https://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@github.com/c3g/SingleCellInterface.git  
+      repo: https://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@github.com/c3g/run_processing_dashboard.git  
       dest: "{{ rshiny_folder }}"
       version: main
     when: not docker_valid.failed
 
   - name: Build image and with build args
-    shell: docker build -t "shiny-app:Dockerfile" /mnt/rshiny/SingleCellInterface/
+    shell: docker build -t "shiny-app:Dockerfile" /mnt/rshiny/run_processing_dashboard/
     when: not docker_valid.failed
 
   - name: Get the images name
