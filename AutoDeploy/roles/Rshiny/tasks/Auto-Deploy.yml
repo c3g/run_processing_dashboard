@@ -17,14 +17,10 @@
     debug:
       var: docker_valid
 
-  - name: See if docker is installed
-    msg: Docker is not installed
-    when: docker_valid.failed
-    meta: end_play
-
   - name: Stop all container images
     shell: docker stop $(docker ps -a -q)
     when: not docker_valid.failed
+    ignore_errors: yes
 
   - name: Delete every cache
     shell: docker system prune -a -f 
@@ -34,15 +30,20 @@
     shell: docker image ls -q | xargs -I {} docker image rm -f {}
     when: not docker_valid.failed
 
-  - name: Retrieve run_processing_dashboard and verify if the cheksum is okay
+  - name: Delete folder of Git clone
+    shell: rm -rf /mnt/rshiny/*
+    when: not docker_valid.failed
+    
+  - name: Retrieve run processing dashboard and verify if the cheksum is okay
     git:
       repo: https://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@github.com/c3g/run_processing_dashboard.git  
       dest: "{{ rshiny_folder }}"
       version: main
+      force: yes
     when: not docker_valid.failed
 
   - name: Build image and with build args
-    shell: docker build -t "shiny-app:Dockerfile" /mnt/rshiny/run_processing_dashboard/
+    shell: docker build -t "shiny-app:Dockerfile" /mnt/rshiny/
     when: not docker_valid.failed
 
   - name: Get the images name
@@ -51,5 +52,5 @@
     when: not docker_valid.failed
 
   - name: Launch Rshiny app
-    shell: docker run --rm -v /mnt/rshiny/docker-rshiny/:/tmp/ -d -p 3838:3838 {{ image_name.stdout }}
+    shell: docker run -d -v /mnt/rshiny/docker-rshiny/:/tmp/  -p 3838:3838 {{ image_name.stdout }}
     when: not docker_valid.failed
