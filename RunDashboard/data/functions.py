@@ -1,6 +1,13 @@
-import sqlite3
+import psycopg2
 import json
 from datetime import datetime
+
+#============================ db connection settings ===================================
+dbname="your_db_name"
+user="your_db_user"
+password="your_db_password"
+host="your_db_host"
+port="your_db_port"
 
 # ========================== extraction of multiqc data ================================
 def descrambler(path):
@@ -163,8 +170,8 @@ def check(runData):
         else:
             print("\nThe run will be added to the database")
             add(runData)
-    except sqlite3.Error as salmonella:
-        print (salmonella)
+    except psycopg2.Error as coyote:
+        print (coyote)
 
 # =============================== Database operations =========================================
 
@@ -172,41 +179,41 @@ def check(runData):
 def get(runData):
     try: 
         entry_id = runData[0]
-        con = sqlite3.connect('runData.db') 
+        con = psycopg2.connect(dbname = dbname, user = user, password = password, host = host, port = port) 
         check = con.cursor().execute("SELECT * FROM runs WHERE entry_id = ?;", [entry_id])
         results = check.fetchall()
         con.close()
         return results
-    except sqlite3.Error as salmonella:
-        print (salmonella)
+    except psycopg2.Error as coyote:
+        print (coyote)
 
 # Adds run results into database
 def add(runData):
     try:
-        con = sqlite3.connect('runData.db')
+        con = psycopg2.connect(dbname = dbname, user = user, password = password, host = host, port = port)
         con.cursor().execute("INSERT INTO runs \
                              (entry_id, project_id, run, instrument, flowcell, seqtype, seqDate, avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth) \
                              values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", runData)
         con.commit()
         con.close()
-    except sqlite3.Error as salmonella:
-        print(salmonella)
+    except psycopg2.Error as coyote:
+        print(coyote)
 
 # Deletes run from database
 def delete(runData):
     entry_id = runData[0]
     try:
-        con = sqlite3.connect('runData.db')
+        con = psycopg2.connect(dbname = dbname, user = user, password = password, host = host, port = port)
         con.cursor().execute("DELETE FROM runs WHERE entry_id=?", [entry_id])
         con.commit()
         con.close()
-    except sqlite3.Error as salmonella:
-        print (salmonella)
+    except psycopg2.Error as coyote:
+        print (coyote)
 
 # Replaces a run that's already in the database
 def replace(runData):
     try:
         delete(runData)
         add(runData)
-    except sqlite3.Error as salmonella:
-        print (salmonella)
+    except psycopg2.Error as coyote:
+        print (coyote)
