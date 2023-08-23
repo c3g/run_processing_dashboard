@@ -2,9 +2,6 @@
 - hosts: localhost
   tasks:
     - debug:
-        msg: Installation RShiny, Nginx and certbot
+        msg: Auto deploy
 
-- import_playbook: MegaQC/tasks/Install-Certbot.yml
-- import_playbook: MegaQC/tasks/Install-Rshiny.yml
-- import_playbook: MegaQC/tasks/Install-Nginx.yml
-
+- import_playbook: Rshiny/tasks/Auto-Deploy.yml
