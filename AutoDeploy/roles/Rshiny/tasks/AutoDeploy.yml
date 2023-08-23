@@ -1,0 +1,55 @@
+---
+- name: Auto Deploy
+  hosts: localhost
+  remote_user: rocky
+  become: true
+
+  vars_files:
+    - vars.yml
+
+  tasks:
+  - name: Check If Docker Is Installed
+    command: docker --version
+    register: docker_valid
+    ignore_errors: yes
+
+  - name: Debug Docker Output
+    debug:
+      var: docker_valid
+
+  - name: See if docker is installed
+    msg: Docker is not installed
+    when: docker_valid.failed
+    meta: end_play
+
+  - name: Stop all container images
+    shell: docker stop $(docker ps -a -q)
+    when: not docker_valid.failed
+
+  - name: Delete every cache
+    shell: docker system prune -a -f 
+    when: not docker_valid.failed
+
+  - name: Delete all images
+    shell: docker image ls -q | xargs -I {} docker image rm -f {}
+    when: not docker_valid.failed
+
+  - name: Retrieve SingleCellInterface and verify if the cheksum is okay
+    git:
+      repo: https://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@github.com/c3g/SingleCellInterface.git  
+      dest: "{{ rshiny_folder }}"
+      version: main
+    when: not docker_valid.failed
+
+  - name: Build image and with build args
+    shell: docker build -t "shiny-app:Dockerfile" /mnt/rshiny/SingleCellInterface/
+    when: not docker_valid.failed
+
+  - name: Get the images name
+    shell: docker images  | awk '{print $3}' | tail -n +2
+    register: image_name
+    when: not docker_valid.failed
+
+  - name: Launch Rshiny app
+    shell: docker run --rm -v /mnt/rshiny/docker-rshiny/:/tmp/ -d -p 3838:3838 {{ image_name.stdout }}
+    when: not docker_valid.failed
