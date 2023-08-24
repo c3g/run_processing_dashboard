@@ -18,7 +18,7 @@ dbDisconnect(con)
 ui <- fluidPage(
   theme = shinytheme("cerulean"),
   
-  titlePanel("Dashboard"),
+  titlePanel("DashRun'R"),
   
   sidebarLayout(
     
@@ -109,6 +109,9 @@ server <- function(input, output) {
   # Plot -----------------------------------------------------------------------
   #---- df with only metrics selected
   plot_df <- reactive({
+    validate(
+      need(nrow(runsdf()) > 0 , "No data for period selected. Please select another date range then click 'Submit dates'")
+    )
     runsdf() %>%
       select(seqDate, input$y) %>%
       rename(x_date = seqDate,
