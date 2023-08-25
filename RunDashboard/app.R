@@ -87,26 +87,36 @@ ui <- fluidPage(
     
     mainPanel(
       width = 8,
-      highchartOutput("mainPlot"),
-      
+
+      img(src = "dino.jpg", height = 400)
+
+      # loads image before 
+      conditionalPanel(
+        condition = "input.submit == false",
+        img(src = "dino.jpg")
+      ),
+      conditionalPanel(
+        condition = "input.submit",
+        highchartOutput("mainPlot"),
       # Manages tabs
-      tabsetPanel(type = "tabs",
-                  tabPanel("Summary", 
-                           helpText("Summary of all data points within selected
-                                    date range."),
-                           tableOutput("summary")),
+        tabsetPanel(type = "tabs",
+                    tabPanel("Summary", 
+                             helpText("Summary of all data points within selected
+                                      date range."),
+                             tableOutput("summary")),
                   
-                  tabPanel("Per project ID",
-                           helpText("Summary grouped by project ID."),
-                           tableOutput("project")),
+                    tabPanel("Per project ID",
+                             helpText("Summary grouped by project ID."),
+                             tableOutput("project")),
                   
-                  tabPanel("Per instrument", 
-                           helpText("Summary grouped by instrument."),
-                           tableOutput("instrument")),
+                    tabPanel("Per instrument", 
+                             helpText("Summary grouped by instrument."),
+                             tableOutput("instrument")),
                   
-                  tabPanel("Per sequencing type",
-                           helpText("Summary grouped by sequencing type."),
+                    tabPanel("Per sequencing type",
+                             helpText("Summary grouped by sequencing type."),
                            tableOutput("assay"))),
+      ),
       
       DT::dataTableOutput("data")
       )
