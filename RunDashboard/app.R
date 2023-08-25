@@ -87,9 +87,7 @@ ui <- fluidPage(
     
     mainPanel(
       width = 8,
-
-      img(src = "dino.jpg", height = 400)
-
+      
       # loads image before 
       conditionalPanel(
         condition = "input.submit == false",
