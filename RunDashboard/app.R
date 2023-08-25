@@ -25,11 +25,11 @@ ui <- fluidPage(
     # Inputs -------------------------------------------------------------------
     
     sidebarPanel(
-      width = 3,
+      width = 4,
       
       h4("Load dataset"),
       
-      helpText("Submit dates to view report for selected time period."),
+      helpText("To start, submit dates to view report for selected time period."),
       
       dateRangeInput(inputId = "dates",
                      label = "Choose a time frame to view"),
@@ -64,7 +64,23 @@ ui <- fluidPage(
         inputId = "zero",
         label = "Set y-axis to start at 0",
         value = FALSE),
+            
+      br(),
+      br(),
       
+      h4("Download tables"),
+      helpText("Download datasets generated in .csv format. Select dates first before downloading"),
+      
+      selectInput(
+        inputId = "dldata",
+        label = "Choose which dataset to download",
+        choices = c("Summary table" = "summary", 
+                    "Per project ID" = "projectId", 
+                    "Per instrument" = "instrument", 
+                    "Per sequencing type" = "seqtype",
+                    "Full data table of dates selected" = "fulldata")),
+      
+      downloadButton("downloadData", "Download")
     ),
     
     # Outputs ------------------------------------------------------------------
@@ -270,7 +286,6 @@ server <- function(input, output) {
     assayTable()
   })
   
-  
   #---- shows datatable of what was selected
   output$data <- DT::renderDataTable({
     if (input$table){
@@ -284,6 +299,29 @@ server <- function(input, output) {
       )
        }
   })
+
+  # Downloads ------------------------------------------------------------------
+  downldata <- reactive({
+    switch (input$dldata,
+            summary = summaryTable(),
+            projectId = projectTable(),
+            instrument = instrumentTable(),
+            seqtype = assayTable(),
+            fulldata = runsdf())
+  })
+  
+  #creates the download file name
+  filename <- reactive({
+    paste(input$dldata, input$dates[1], "_to_", input$dates[2], ".csv", sep = "")
+  })
+  
+  #downloads the data
+  output$downloadData <- downloadHandler(
+    filename = function() {
+      paste(filename())},
+    content = function(file) {
+      write.csv(downldata(), file)
+    })
 }
 
 # Create a Shiny app object ----------------------------------------------------
