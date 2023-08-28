@@ -8,7 +8,7 @@ library(shinythemes)
 library(DT)
 
 # Database connect -----
-con <- dbConnect(RSQLite::SQLite(), "/home/app/data/runData.db")
+con <- dbConnect(RSQLite::SQLite(), "./data/runData.db")
 alldf <- dbGetQuery(con, 'SELECT * FROM runs')
 alldf$seqDate <- as.Date(alldf$seqDate)
 dbDisconnect(con)
@@ -91,7 +91,7 @@ ui <- fluidPage(
       # loads image before 
       conditionalPanel(
         condition = "input.submit == false",
-        img(src = "dino.jpg")
+        img(src = "dino.png")
       ),
       conditionalPanel(
         condition = "input.submit",
