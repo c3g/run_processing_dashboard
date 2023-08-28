@@ -2,7 +2,7 @@ name: Auto-Deploy
 on:
   push:
     branches:
-      - main
+      - maind
 jobs:
    actionlint:
       runs-on: ubuntu-latest
