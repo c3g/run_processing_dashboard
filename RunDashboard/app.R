@@ -27,9 +27,6 @@ ui <- fluidPage(
     
     sidebarPanel(
       width = 4,
-      # makes sidebar extend
-      tags$style(HTML("hr {border-top: 1px solid #000000;}
-                .well {height: 100%;}")),
       
       h4("Load dataset"),
       
