@@ -91,7 +91,7 @@ ui <- fluidPage(
       # loads image before 
       conditionalPanel(
         condition = "input.submit == false",
-        img(src = "dino.png")
+        img(src = "logo.png")
       ),
       conditionalPanel(
         condition = "input.submit",
