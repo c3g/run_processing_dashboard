@@ -17,20 +17,64 @@ dbDisconnect(con)
 
 ui <- fluidPage(
   theme = shinytheme("cerulean"),
+  title = "DashRun'R",
   
-
+  #css elements for navigation bar
+  tags$style(HTML("
+      #navbar {
+          padding: 50px;
+          height: 100%;
+          position: fixed;
+          right: 0;
+          background-color: #FBF8EF;
+          border-radius: 10px;
+      }
+    ")),
   
-  sidebarLayout(
-    position = "right",
+  fluidRow(
+    # Outputs ------------------------------------------------------------------
+    column(9,
+      # loads image before 
+      conditionalPanel(
+        condition = "input.submit == false",
+        br(), br(),
+        HTML('<center><img src="logo.png", height = 400></center>'),
+        HTML('<center><h2>To get started, select dates then click "Submit dates"</h2></center>')
+      ),
+      conditionalPanel(
+        condition = "input.submit",
+        HTML('<img src="footer.png", height = 200>'),
+        highchartOutput("mainPlot"),
+        # Manages tabs
+        tabsetPanel(type = "tabs",
+                    tabPanel("Summary", 
+                             helpText("Summary of all data points within selected
+                                      date range."),
+                             tableOutput("summary")),
+                    
+                    tabPanel("Per project ID",
+                             helpText("Summary grouped by project ID."),
+                             tableOutput("project")),
+                    
+                    tabPanel("Per instrument", 
+                             helpText("Summary grouped by instrument."),
+                             tableOutput("instrument")),
+                    
+                    tabPanel("Per sequencing type",
+                             helpText("Summary grouped by sequencing type."),
+                             tableOutput("assay"))),
+      ),
+      
+      DT::dataTableOutput("data")
+    ), #column
     
     # Inputs -------------------------------------------------------------------
-    
-    sidebarPanel(
-      width = 4,
+    column(3,
+           id = "navbar",
       
       h4("Load dataset"),
       
-      helpText("To start, submit dates to view report for selected time period."),
+      helpText("Submit dates to view report for selected time period."),
       
       dateRangeInput(inputId = "dates",
                      label = "Choose a time frame to view"),
@@ -46,7 +90,6 @@ ui <- fluidPage(
           label = "Show data table of dates selected",
           value = FALSE),
         
-        br(),
         br(),
         
         h4("Graph options"),
@@ -70,7 +113,6 @@ ui <- fluidPage(
           value = FALSE),
               
         br(),
-        br(),
         
         h4("Download tables"),
         helpText("Download datasets generated in .csv format"),
@@ -86,51 +128,9 @@ ui <- fluidPage(
         
         downloadButton("downloadData", "Download")
       ),
-    ),
-    
-    # Outputs ------------------------------------------------------------------
-    
-    mainPanel(
-      width = 8,
-      
-      # loads image before 
-      conditionalPanel(
-        condition = "input.submit == false",
-        br(), br(),
-        HTML('<center><img src="logo.png", height = 400></center>'),
-        HTML('<center><h2>To get started, select dates then click "Submit dates"</h2></center>')
-      ),
-      conditionalPanel(
-        condition = "input.submit",
-        HTML('<img src="footer.png", height = 200>'),
-        highchartOutput("mainPlot"),
-      # Manages tabs
-        tabsetPanel(type = "tabs",
-                    tabPanel("Summary", 
-                             helpText("Summary of all data points within selected
-                                      date range."),
-                             tableOutput("summary")),
-                  
-                    tabPanel("Per project ID",
-                             helpText("Summary grouped by project ID."),
-                             tableOutput("project")),
-                  
-                    tabPanel("Per instrument", 
-                             helpText("Summary grouped by instrument."),
-                             tableOutput("instrument")),
-                  
-                    tabPanel("Per sequencing type",
-                             helpText("Summary grouped by sequencing type."),
-                           tableOutput("assay"))),
-      ),
-      
-      DT::dataTableOutput("data")
-      )
-    ),
-  titlePanel(
-    HTML('')
-  )
-  )
+    )
+  ) #fluidrow
+  ) #fluidpage
 
 # SERVER -----------------------------------------------------------------------
 
