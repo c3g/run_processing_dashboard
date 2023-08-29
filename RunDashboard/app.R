@@ -18,14 +18,18 @@ dbDisconnect(con)
 ui <- fluidPage(
   theme = shinytheme("cerulean"),
   
-  titlePanel("DashRun'R"),
+
   
   sidebarLayout(
+    position = "right",
     
     # Inputs -------------------------------------------------------------------
     
     sidebarPanel(
       width = 4,
+      # makes sidebar extend
+      tags$style(HTML("hr {border-top: 1px solid #000000;}
+                .well {height: 100%;}")),
       
       h4("Load dataset"),
       
@@ -36,51 +40,55 @@ ui <- fluidPage(
       
       actionButton(inputId = "submit",
                    label = "Submit dates"),
-      
-      checkboxInput(
-        inputId = "table",
-        label = "Show data table of dates selected",
-        value = FALSE),
-      
-      br(),
-      br(),
-      
-      h4("Graph options"),
-      
-      helpText("Changes metric used to plot line graph"),
-      
-      selectInput(
-        inputId = "y",
-        label = "Choose metric",
-        choices = c("Number of samples" = "numSamples", 
-                    "Number of bases" = "sumBases", 
-                    "Average depth" = "avgDepth", 
-                    "Average yield" = "avgYield", 
-                    "Average duplication rate" = "avgDup", 
-                    "Average Q30" = "avgQ30",
-                    "Average VCF Depth" = "avgVCFDepth")),
-      
-      checkboxInput(
-        inputId = "zero",
-        label = "Set y-axis to start at 0",
-        value = FALSE),
-            
-      br(),
-      br(),
-      
-      h4("Download tables"),
-      helpText("Download datasets generated in .csv format. Select dates first before downloading"),
-      
-      selectInput(
-        inputId = "dldata",
-        label = "Choose which dataset to download",
-        choices = c("Summary table" = "summary", 
-                    "Per project ID" = "projectId", 
-                    "Per instrument" = "instrument", 
-                    "Per sequencing type" = "seqtype",
-                    "Full data table of dates selected" = "fulldata")),
-      
-      downloadButton("downloadData", "Download")
+     
+       #displays after dates are submitted
+      conditionalPanel(
+        condition = "input.submit",
+        checkboxInput(
+          inputId = "table",
+          label = "Show data table of dates selected",
+          value = FALSE),
+        
+        br(),
+        br(),
+        
+        h4("Graph options"),
+        
+        helpText("Changes metric used to plot line graph"),
+        
+        selectInput(
+          inputId = "y",
+          label = "Choose metric",
+          choices = c("Number of samples" = "numSamples", 
+                      "Number of bases" = "sumBases", 
+                      "Average depth" = "avgDepth", 
+                      "Average yield" = "avgYield", 
+                      "Average duplication rate" = "avgDup", 
+                      "Average Q30" = "avgQ30",
+                      "Average VCF Depth" = "avgVCFDepth")),
+        
+        checkboxInput(
+          inputId = "zero",
+          label = "Set y-axis to start at 0",
+          value = FALSE),
+              
+        br(),
+        br(),
+        
+        h4("Download tables"),
+        helpText("Download datasets generated in .csv format"),
+        
+        selectInput(
+          inputId = "dldata",
+          label = "Choose which dataset to download",
+          choices = c("Summary table" = "summary", 
+                      "Per project ID" = "projectId", 
+                      "Per instrument" = "instrument", 
+                      "Per sequencing type" = "seqtype",
+                      "Full data table of dates selected" = "fulldata")),
+        
+        downloadButton("downloadData", "Download")
+      ),
     ),
     
     # Outputs ------------------------------------------------------------------
@@ -91,10 +99,13 @@ ui <- fluidPage(
       # loads image before 
       conditionalPanel(
         condition = "input.submit == false",
-        img(src = "logo.png")
+        br(), br(),
+        HTML('<center><img src="logo.png", height = 400></center>'),
+        HTML('<center><h2>To get started, select dates then click "Submit dates"</h2></center>')
       ),
       conditionalPanel(
         condition = "input.submit",
+        HTML('<img src="footer.png", height = 200>'),
         highchartOutput("mainPlot"),
       # Manages tabs
         tabsetPanel(type = "tabs",
@@ -118,7 +129,10 @@ ui <- fluidPage(
       
       DT::dataTableOutput("data")
       )
-    )
+    ),
+  titlePanel(
+    HTML('')
+  )
   )
 
 # SERVER -----------------------------------------------------------------------
