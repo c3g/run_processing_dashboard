@@ -14,22 +14,53 @@ def descrambler(road):
     # data prep
     with open(road) as json_data:
         data = json.load(json_data)
-    (header, general_multiqc, report_stats, project_id_data, vcf_stats) = poach(data) #separates json into chunks that will be used
-    (run, instrument, flowcell, seqtype, date) = descramble_header(header, data) #extracts header data
 
-    #extracts metrics per project ID
-    project_dict = descramble_projects(project_id_data)
+    # parses data for run table
+    (run_id, instrument, flowcell, seqtype, date) = runDescrambler(data)
+    runData = [run_id, instrument, flowcell, seqtype, date] # entry in run table
+    contextRun(runData) # prints to screen run information received
+
+    #separates run data into projects
+    project_dict = descramble_projects(data)
+
+    # parses data for project_entry table
     for id in project_dict.keys():
-        (avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth) = descramble_metrics(id, project_dict, general_multiqc, report_stats, vcf_stats)
+        () = entryDescrambler(data, id)
+        entry_id = id + run_id
+        entryData = [entry_id, project_id, run_id, avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth]
+
+
+    (general_multiqc, report_stats, vcf_stats) = poach(data) #separates json into chunks that will be used
+    entry_id = id + run_id
+
+    context(runData)
+    check(runData)
+
+# parses data for run table        
+def runDescrambler(data):
+    header = data['config_report_header_info']
+    run_id = header[0]['Run']
+    instrument = header[1]['Instrument']
+    flowcell = header[2]['Flowcell']
+    seqtype = header[3]['Seqtype']
+    roadName = data['config_analysis_dir']
+    seqdate = (((roadName[0].split('/'))[-1]).split('_'))[0]
+    seqdate = datetime.strptime(seqdate, '%y%m%d')
+    seqdate = seqdate.date()
+    
+    return [run_id, instrument, flowcell, seqtype, seqdate]
+
+# parses data for project_entry table
+def entryDescrambler(data):
+    project_dict = descramble_projects(data)
+    for id in project_dict.keys():
+        (avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth) = descramble_metrics(data)
         # data entry prep and check
-        entry_id = id + run
-        runData = [entry_id, id, run, instrument, flowcell, seqtype, date, avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth]
-        context(runData)
-        check(runData)
+        entry_id = id + run_id
+
 
 # separates json into chunks
 def poach(data):
-    header = data['config_report_header_info'] #contains metadata
     general_multiqc = data['report_saved_raw_data']['multiqc_general_stats'] #contains metrics
     report_stats = data['report_general_stats_data'][4] #used for number of bases
     project_id_data = data['report_general_stats_data'][0] #contains project ids
@@ -37,19 +68,12 @@ def poach(data):
 
     return [header, general_multiqc, report_stats, project_id_data, vcf_stats]
 
-def descramble_header(header, data):
-    run = header[0]['Run']
-    instrument = header[1]['Instrument']
-    flowcell = header[2]['Flowcell']
-    seqtype = header[3]['Seqtype']
-    roadName = data['config_analysis_dir']
-    date = (((roadName[0].split('/'))[-1]).split('_'))[0]
-    date = datetime.strptime(date, '%y%m%d')
-    date = date.date()
-    return [run, instrument, flowcell, seqtype, date]
+
+
 
 # divides run into projects
-def descramble_projects(project_id_data):
+def descramble_projects(data):
+    project_id_data = data['report_general_stats_data'][0]
     project_dict = {}
     
     for sample in project_id_data:
@@ -157,8 +181,28 @@ def context(runData):
           "\n average depth: ", runData[7], "\n average q30: ", runData[8], "\n average yield :", runData[9], \
           "\n average duplication rate :", runData[10], "\n total number of samples: ", runData[11], \
           "\n total number of bases sequenced: ", runData[12], "\n average sequencing depth at sites in VCF file: ", runData[13])
+    
+def contextRun(runData):
+    print("\n=====  run data received: =====")
+    print("\n Run ID: ", runData[0], "\n Instrument: ", runData[1], "\n Flowcell: ", runData[2], "\n Sequencing type: ", runData[3], "\n Date: ", runData[4])
 
 # Checks if a run is already in database and triggers actions
+def check(runData):
+    try:
+        results = get(runData)
+        if len(results) > 0:
+            print("\nAn entry in the database already has this run name. Current entry in database: \n", results, \
+                  "\nEntry will be replaced with new data: ")
+            replace(runData) 
+            newResults = get(runData)
+            print("", newResults)
+        else:
+            print("\nThe run will be added to the database")
+            add(runData)
+    except psycopg2.Error as coyote:
+        print (coyote)
+
+# Checks if an entry is already in database and triggers actions
 def check(runData):
     try:
         results = get(runData)
@@ -177,22 +221,27 @@ def check(runData):
 # =============================== Database operations =========================================
 
 # Displays entry
-def get(runData):
+def getRun(runData):
+    try: 
+        run_id = runData[2]
+        con = psycopg2.connect(dbname = dbname, user = user, password = password, host = host, port = port) 
+        check = con.cursor().execute("SELECT * FROM run WHERE run_id = ?;", [run_id])
+        results = check.fetchall()
+        con.close()
+        return results
+    except psycopg2.Error as coyote:
+        print (coyote)    
+
+def getEntry(runData):
     try: 
         entry_id = runData[0]
         con = psycopg2.connect(dbname = dbname, user = user, password = password, host = host, port = port) 
-        check = con.cursor().execute("SELECT * FROM runs WHERE entry_id = ?;", [entry_id])
+        check = con.cursor().execute("SELECT * FROM project_entry WHERE entry_id = ?;", [entry_id])
         results = check.fetchall()
         con.close()
         return results
     except psycopg2.Error as coyote:
         print (coyote)
-
-def getRun(runData):
-    pass
-
-def getEntry(entryData):
-    pass
 
 # Adds run results into database
 def add(runData):
