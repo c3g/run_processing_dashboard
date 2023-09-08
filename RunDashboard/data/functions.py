@@ -19,22 +19,17 @@ def descrambler(road):
     (run_id, instrument, flowcell, seqtype, date) = runDescrambler(data)
     runData = [run_id, instrument, flowcell, seqtype, date] # entry in run table
     contextRun(runData) # prints to screen run information received
+    check(runData)
 
     #separates run data into projects
     project_dict = descramble_projects(data)
 
     # parses data for project_entry table
-    for id in project_dict.keys():
-        () = entryDescrambler(data, id)
-        entry_id = id + run_id
-        entryData = [entry_id, project_id, run_id, avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth]
+    for project_id in project_dict.keys():
+        entryData = entryDescrambler(data, project_id, project_dict, run_id)
+        contextEntry(entryData)
+        check(runData)
 
-
-    (general_multiqc, report_stats, vcf_stats) = poach(data) #separates json into chunks that will be used
-    entry_id = id + run_id
-
-    context(runData)
-    check(runData)
 
 # parses data for run table        
 def runDescrambler(data):
@@ -50,27 +45,6 @@ def runDescrambler(data):
     
     return [run_id, instrument, flowcell, seqtype, seqdate]
 
-# parses data for project_entry table
-def entryDescrambler(data):
-    project_dict = descramble_projects(data)
-    for id in project_dict.keys():
-        (avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth) = descramble_metrics(data)
-        # data entry prep and check
-        entry_id = id + run_id
-
-
-# separates json into chunks
-def poach(data):
-    general_multiqc = data['report_saved_raw_data']['multiqc_general_stats'] #contains metrics
-    report_stats = data['report_general_stats_data'][4] #used for number of bases
-    project_id_data = data['report_general_stats_data'][0] #contains project ids
-    vcf_stats = data['report_general_stats_data'][5] #contains avg depth for vcf files
-
-    return [header, general_multiqc, report_stats, project_id_data, vcf_stats]
-
-
-
-
 # divides run into projects
 def descramble_projects(data):
     project_id_data = data['report_general_stats_data'][0]
@@ -85,8 +59,15 @@ def descramble_projects(data):
             project_dict[project].append(sample)
     return project_dict
 
+# parses data for project_entry table
+def entryDescrambler(data, project_id, project_dict, run_id):
+    (avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth) = descramble_metrics(data, project_id, project_dict)
+    entry_id = id + run_id
+    entryData = [entry_id, project_id, run_id, avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth]
+    return entryData
+
 # extracts metrics per project id
-def descramble_metrics(id, project_dict, general_multiqc, report_stats, vcf_stats):
+def descramble_metrics(data, project_id, project_dict):
     numSamples = len(project_dict[id])
 
     sumBases = descramble_sumBases(id, project_dict, report_stats)
@@ -97,6 +78,22 @@ def descramble_metrics(id, project_dict, general_multiqc, report_stats, vcf_stat
     avgVCFDepth = descramble_avgVCFDepth(id, project_dict, vcf_stats, numSamples)
 
     return [avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth]
+
+# separates json into chunks
+def poach(data):
+    general_multiqc = data['report_saved_raw_data']['multiqc_general_stats'] #contains metrics
+    report_stats = data['report_general_stats_data'][4] #used for number of bases
+    project_id_data = data['report_general_stats_data'][0] #contains project ids
+    vcf_stats = data['report_general_stats_data'][5] #contains avg depth for vcf files
+
+    return [header, general_multiqc, report_stats, project_id_data, vcf_stats]
+
+
+
+
+
+
+
 
 
 # ==== Metric calculations ====
@@ -174,17 +171,18 @@ def descramble_sumBases(id, project_dict, report_stats):
 # =============================== Checks and printouts ========================================
 
 # prints out data extracted
-def context(runData):
-    print("\n=====  data received: =====")
+    
+def contextRun(runData):
+    print("\n=====  run data received: =====")
+    print("\n Run ID: ", runData[0], "\n Instrument: ", runData[1], "\n Flowcell: ", runData[2], "\n Sequencing type: ", runData[3], "\n Date: ", runData[4])
+
+def contextEntry(entryData):
+    print("\n=====  run data received: =====")
     print("\n entry id: ", runData[0], "\n project id: ", runData[1], "\n name of run: ", runData[2], "\n instrument: ", runData[3], \
           "\n flowcell: ", runData[4], "\n sequencing type: ", runData[5], "\n sequencing date: ", runData[6], \
           "\n average depth: ", runData[7], "\n average q30: ", runData[8], "\n average yield :", runData[9], \
           "\n average duplication rate :", runData[10], "\n total number of samples: ", runData[11], \
           "\n total number of bases sequenced: ", runData[12], "\n average sequencing depth at sites in VCF file: ", runData[13])
-    
-def contextRun(runData):
-    print("\n=====  run data received: =====")
-    print("\n Run ID: ", runData[0], "\n Instrument: ", runData[1], "\n Flowcell: ", runData[2], "\n Sequencing type: ", runData[3], "\n Date: ", runData[4])
 
 # Checks if a run is already in database and triggers actions
 def check(runData):
