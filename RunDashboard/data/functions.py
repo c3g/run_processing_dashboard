@@ -68,33 +68,16 @@ def entryDescrambler(data, project_id, project_dict, run_id):
 
 # extracts metrics per project id
 def descramble_metrics(data, project_id, project_dict):
-    numSamples = len(project_dict[id])
+    numSamples = len(project_dict[project_id])
 
-    sumBases = descramble_sumBases(id, project_dict, report_stats)
-    avgDepth = descramble_avgDepth(id, project_dict, general_multiqc, numSamples)
-    avgYield = descramble_avgYield(id, project_dict, general_multiqc, numSamples)
-    avgQ30 = descramble_avgQ30(id, project_dict, general_multiqc, numSamples)
-    avgDup = descramble_avgDup(id, project_dict, general_multiqc, numSamples)
-    avgVCFDepth = descramble_avgVCFDepth(id, project_dict, vcf_stats, numSamples)
+    sumBases = descramble_sumBases(project_id, project_dict, data)
+    avgDepth = descramble_avgDepth(project_id, project_dict, data, numSamples)
+    avgYield = descramble_avgYield(project_id, project_dict, data, numSamples)
+    avgQ30 = descramble_avgQ30(project_id, project_dict, data, numSamples)
+    avgDup = descramble_avgDup(project_id, project_dict, data, numSamples)
+    avgVCFDepth = descramble_avgVCFDepth(project_id, project_dict, data, numSamples)
 
     return [avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth]
-
-# separates json into chunks
-def poach(data):
-    general_multiqc = data['report_saved_raw_data']['multiqc_general_stats'] #contains metrics
-    report_stats = data['report_general_stats_data'][4] #used for number of bases
-    project_id_data = data['report_general_stats_data'][0] #contains project ids
-    vcf_stats = data['report_general_stats_data'][5] #contains avg depth for vcf files
-
-    return [header, general_multiqc, report_stats, project_id_data, vcf_stats]
-
-
-
-
-
-
-
-
 
 # ==== Metric calculations ====
 
@@ -107,9 +90,10 @@ def check0(sumMetric, numSamples):
     return avgMetric
 
 # calculates average depth
-def descramble_avgDepth(id, project_dict, general_multiqc, numSamples):
+def descramble_avgDepth(project_id, project_dict, data, numSamples):
     sumDepth = 0
-    for sample in project_dict[id]:
+    general_multiqc = data['report_saved_raw_data']['multiqc_general_stats']
+    for sample in project_dict[project_id]:
         if sample in general_multiqc.keys():
             sumDepth += general_multiqc[sample]["Alignment Metrics_mqc-generalstats-alignment_metrics-MeanCoverage"]
         else:
@@ -117,9 +101,10 @@ def descramble_avgDepth(id, project_dict, general_multiqc, numSamples):
     avgDepth = check0(sumDepth, numSamples)
     return avgDepth
 
-def descramble_avgYield(id, project_dict, general_multiqc, numSamples):
+def descramble_avgYield(project_id, project_dict, data, numSamples):
     sumYield = 0
-    for sample in project_dict[id]:
+    general_multiqc = data['report_saved_raw_data']['multiqc_general_stats']
+    for sample in project_dict[project_id]:
         if sample in general_multiqc.keys():
             sumYield += general_multiqc[sample]["FastP_mqc-generalstats-fastp-yield"]
         else:
@@ -127,9 +112,10 @@ def descramble_avgYield(id, project_dict, general_multiqc, numSamples):
     avgYield = check0(sumYield, numSamples)
     return avgYield
 
-def descramble_avgQ30(id, project_dict, general_multiqc, numSamples):
+def descramble_avgQ30(project_id, project_dict, data, numSamples):
     sumQ30 = 0
-    for sample in project_dict[id]:
+    general_multiqc = data['report_saved_raw_data']['multiqc_general_stats']
+    for sample in project_dict[project_id]:
         if sample in general_multiqc.keys():
             sumQ30 += general_multiqc[sample]["FastP_mqc-generalstats-fastp-q30_rate"]
         else:
@@ -137,9 +123,10 @@ def descramble_avgQ30(id, project_dict, general_multiqc, numSamples):
     avgQ30 = check0(sumQ30, numSamples)
     return avgQ30
 
-def descramble_avgDup(id, project_dict, general_multiqc, numSamples):
+def descramble_avgDup(project_id, project_dict, data, numSamples):
     sumDup = 0
-    for sample in project_dict[id]:
+    general_multiqc = data['report_saved_raw_data']['multiqc_general_stats']
+    for sample in project_dict[project_id]:
         if sample in general_multiqc.keys():
             sumDup += general_multiqc[sample]["FastP_mqc-generalstats-fastp-Duplication"]
         else:
@@ -147,9 +134,10 @@ def descramble_avgDup(id, project_dict, general_multiqc, numSamples):
     avgDup = check0(sumDup, numSamples)
     return avgDup
 
-def descramble_avgVCFDepth(id, project_dict, vcf_stats, numSamples):
+def descramble_avgVCFDepth(project_id, project_dict, data, numSamples):
     sumVCFDepth = 0
-    for sample in project_dict[id]:
+    vcf_stats = data['report_general_stats_data'][5]
+    for sample in project_dict[project_id]:
         if sample in vcf_stats.keys():
             sumVCFDepth += vcf_stats[sample]["AVG_DP"]
         else:
@@ -157,9 +145,10 @@ def descramble_avgVCFDepth(id, project_dict, vcf_stats, numSamples):
     avgVCFDepth = check0(sumVCFDepth, numSamples)
     return avgVCFDepth
 
-def descramble_sumBases(id, project_dict, report_stats):
+def descramble_sumBases(project_id, project_dict, data):
     sumBases = 0
-    for sample in project_dict[id]:
+    report_stats = data['report_general_stats_data'][4]
+    for sample in project_dict[project_id]:
         if sample in report_stats.keys():
             sumBases += report_stats[sample]["TotalNbCoveredBases"]
         else:
