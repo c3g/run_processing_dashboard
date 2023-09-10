@@ -28,7 +28,7 @@ def descrambler(road):
     for project_id in project_dict.keys():
         entryData = entryDescrambler(data, project_id, project_dict, run_id)
         contextEntry(entryData)
-        check(runData)
+        check(entryData)
 
 
 # parses data for run table        
@@ -166,12 +166,10 @@ def contextRun(runData):
     print("\n Run ID: ", runData[0], "\n Instrument: ", runData[1], "\n Flowcell: ", runData[2], "\n Sequencing type: ", runData[3], "\n Date: ", runData[4])
 
 def contextEntry(entryData):
-    print("\n=====  run data received: =====")
-    print("\n entry id: ", runData[0], "\n project id: ", runData[1], "\n name of run: ", runData[2], "\n instrument: ", runData[3], \
-          "\n flowcell: ", runData[4], "\n sequencing type: ", runData[5], "\n sequencing date: ", runData[6], \
-          "\n average depth: ", runData[7], "\n average q30: ", runData[8], "\n average yield :", runData[9], \
-          "\n average duplication rate :", runData[10], "\n total number of samples: ", runData[11], \
-          "\n total number of bases sequenced: ", runData[12], "\n average sequencing depth at sites in VCF file: ", runData[13])
+    print("\n=====  entry data received: =====")
+    print("\n Entry ID: ", entryData[0], "\n Project ID: ", entryData[1], "\n Run ID: ", entryData[2], "\n Average depth: ", entryData[3], \
+          "\n Average duplication rate: ", entryData[4], "\n Average Q30: ", entryData[5], "\n Average yield: ", entryData[6], \
+          "\n Number of samples: ", entryData[7], "\n Total number of bases sampled: ", entryData[8], "\n Average sequencing depth at sites in VCF file:", entryData[9])
 
 # Checks if a run is already in database and triggers actions
 def check(runData):
