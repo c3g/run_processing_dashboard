@@ -1,6 +1,12 @@
 import psycopg2
-import json
 from datetime import datetime
+
+#============================== Table of contents ======================================
+# Database connection settings
+# MultiQC parsing 
+# Metric calculations
+# Checks and printouts
+# Database operations
 
 #============================ db connection settings ===================================
 dbname="your_db_name"
@@ -10,26 +16,6 @@ host="your_db_host"
 port="your_db_port"
 
 # ========================== extraction of multiqc data ================================
-def descrambler(road):
-    # data prep
-    with open(road) as json_data:
-        data = json.load(json_data)
-
-    # parses data for run table
-    (run_id, instrument, flowcell, seqtype, date) = runDescrambler(data)
-    runData = [run_id, instrument, flowcell, seqtype, date] # entry in run table
-    contextRun(runData) # prints to screen run information received
-    check(runData)
-
-    #separates run data into projects
-    project_dict = descramble_projects(data)
-
-    # parses data for project_entry table
-    for project_id in project_dict.keys():
-        entryData = entryDescrambler(data, project_id, project_dict, run_id)
-        contextEntry(entryData)
-        check(entryData)
-
 
 # parses data for run table        
 def runDescrambler(data):
@@ -79,7 +65,8 @@ def descramble_metrics(data, project_id, project_dict):
 
     return [avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth]
 
-# ==== Metric calculations ====
+
+# =============================== Metric calculations ==================================
 
 # prevents division by 0
 def check0(sumMetric, numSamples):
@@ -157,7 +144,7 @@ def descramble_sumBases(project_id, project_dict, data):
     return sumBases
 
 
-# =============================== Checks and printouts ========================================
+# =============================== Checks and printouts =================================
 
 # prints out data extracted
     
@@ -172,54 +159,55 @@ def contextEntry(entryData):
           "\n Number of samples: ", entryData[7], "\n Total number of bases sampled: ", entryData[8], "\n Average sequencing depth at sites in VCF file:", entryData[9])
 
 # Checks if a run is already in database and triggers actions
-def check(runData):
+def checkRun(runData):
     try:
-        results = get(runData)
+        results = getRun(runData)
         if len(results) > 0:
-            print("\nAn entry in the database already has this run name. Current entry in database: \n", results, \
+            print("\nA run in the database already has this run ID. Current entry in database: \n", results, \
                   "\nEntry will be replaced with new data: ")
-            replace(runData) 
-            newResults = get(runData)
+            replaceRun(runData) 
+            newResults = getRun(runData)
             print("", newResults)
         else:
             print("\nThe run will be added to the database")
-            add(runData)
+            addRun(runData)
     except psycopg2.Error as coyote:
         print (coyote)
 
 # Checks if an entry is already in database and triggers actions
-def check(runData):
+def checkEntry(entryData):
     try:
-        results = get(runData)
+        results = getEntry(entryData)
         if len(results) > 0:
             print("\nAn entry in the database already has this run name. Current entry in database: \n", results, \
                   "\nEntry will be replaced with new data: ")
-            replace(runData) 
-            newResults = get(runData)
+            replaceEntry(entryData) 
+            newResults = getEntry(entryData)
             print("", newResults)
         else:
             print("\nThe run will be added to the database")
-            add(runData)
+            addEntry(entryData)
     except psycopg2.Error as coyote:
         print (coyote)
 
-# =============================== Database operations =========================================
+# =============================== Database operations ==================================
 
-# Displays entry
+# Gets run info from database
 def getRun(runData):
     try: 
-        run_id = runData[2]
+        run_id = runData[0]
         con = psycopg2.connect(dbname = dbname, user = user, password = password, host = host, port = port) 
-        check = con.cursor().execute("SELECT * FROM run WHERE run_id = ?;", [run_id])
+        check = con.cursor().execute("SELECT * FROM runs WHERE run_id = ?;", [run_id])
         results = check.fetchall()
         con.close()
         return results
     except psycopg2.Error as coyote:
         print (coyote)    
 
-def getEntry(runData):
+# Gets entry info from database
+def getEntry(entryData):
     try: 
-        entry_id = runData[0]
+        entry_id = entryData[0]
         con = psycopg2.connect(dbname = dbname, user = user, password = password, host = host, port = port) 
         check = con.cursor().execute("SELECT * FROM project_entry WHERE entry_id = ?;", [entry_id])
         results = check.fetchall()
@@ -228,51 +216,62 @@ def getEntry(runData):
     except psycopg2.Error as coyote:
         print (coyote)
 
-# Adds run results into database
-def add(runData):
-    try:
-        con = psycopg2.connect(dbname = dbname, user = user, password = password, host = host, port = port)
+# Adds run into database
+def addRun(runData):
+    try: 
+        con = psycopg2.connect(dbname = dbname, user = user, password = password, host = host, port = port) 
         con.cursor().execute("INSERT INTO runs \
-                             (entry_id, project_id, run, instrument, flowcell, seqtype, seqDate, avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth) \
-                             values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", runData)
+                             (run_id, instrument, flowcell, seqtype, seqdate) \
+                             values (?, ?, ?, ?, ?)", runData)
         con.commit()
         con.close()
     except psycopg2.Error as coyote:
-        print(coyote)
-
-def addRun(runData):
-    pass
-
+        print (coyote) 
+# Adds project entry into database
 def addEntry(entryData):
-    pass
+    try: 
+        con = psycopg2.connect(dbname = dbname, user = user, password = password, host = host, port = port) 
+        con.cursor().execute("INSERT INTO project_entry \
+                             (entry_id, project_id, run_id, avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth,) \
+                             values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", entryData)
+        con.commit()
+        con.close()
+    except psycopg2.Error as coyote:
+        print (coyote) 
 
 # Deletes run from database
-def delete(runData):
-    entry_id = runData[0]
+def deleteRun(runData):
+    run_id = runData[0]
     try:
         con = psycopg2.connect(dbname = dbname, user = user, password = password, host = host, port = port)
-        con.cursor().execute("DELETE FROM runs WHERE entry_id=?", [entry_id])
+        con.cursor().execute("DELETE FROM runs WHERE run_id=?", [run_id])
         con.commit()
         con.close()
     except psycopg2.Error as coyote:
         print (coyote)
 
-def deleteRun(runData):
-    pass
-
+# Deletes project entry from database
 def deleteEntry(entryData):
-    pass
-
-# Replaces a run that's already in the database
-def replace(runData):
+    entry_id = entryData[0]
     try:
-        delete(runData)
-        add(runData)
+        con = psycopg2.connect(dbname = dbname, user = user, password = password, host = host, port = port)
+        con.cursor().execute("DELETE FROM project_entry WHERE entry_id=?", [entry_id])
+        con.commit()
+        con.close()
     except psycopg2.Error as coyote:
         print (coyote)
 
+# Replaces something that's already in the database
 def replaceRun(runData):
-    pass
+    try:
+        deleteRun(runData)
+        addRun(runData)
+    except psycopg2.Error as coyote:
+        print (coyote)
 
 def replaceEntry(entryData):
-    pass
+    try:
+        deleteEntry(entryData)
+        addEntry(entryData)
+    except psycopg2.Error as coyote:
+        print (coyote)
