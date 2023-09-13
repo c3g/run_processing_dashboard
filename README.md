@@ -1,5 +1,16 @@
 # run_processing_dashboard
-Extracts run metrics from multiQC json files, stores them in a database, and displays them in a dashboard
+Aggregates summary metrics from MultiQC reports and displays them in an interactive dashboard.
+The program functions in 2 parts: 
+- python script parses MultiQC JSON data then stores it in a database
+- dashboard reads database and displays data
+
+## Table of Contents
+- [Overview](#overview)
+- [Usage](#usage)
+- [Configuration](#configuration)
+
+## Overview
+
 
 ## Usage
 ### Data extraction
