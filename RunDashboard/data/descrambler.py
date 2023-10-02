@@ -3,6 +3,9 @@ import sys
 import json
 
 def descrambler(road):
+    # creating tables in database if not already created
+    functions.init()
+
     # data prep
     with open(road) as json_data:
         data = json.load(json_data)

@@ -1,5 +1,6 @@
 import psycopg2
 from datetime import datetime
+from config import config
 
 #============================== Table of contents ======================================
 # Database connection settings
@@ -19,6 +20,8 @@ port="your_db_port"
 
 # parses data for run table        
 def runDescrambler(data):
+    
+
     header = data['config_report_header_info']
     run_id = header[0]['Run']
     instrument = header[1]['Instrument']
@@ -191,6 +194,37 @@ def checkEntry(entryData):
         print (coyote)
 
 # =============================== Database operations ==================================
+# creates tables if not there
+def init():
+    try: 
+        params = config()
+        conn = psycopg2.connect(**params)
+        conn.cursor().execute("CREATE TABLE IF NOT EXISTS runs ( \
+                              run_id varchar(20), \
+                              instrument varchar(20), \
+                              flowcell varchar(20), \
+                              seqtype varchar(20), \
+                              seqdate date, \
+                              PRIMARY KEY (run_id) \
+                              );")
+        conn.cursor().execute("CREATE TABLE IF NOT EXISTS project_entry ( \
+                              entry_id varchar(20), \
+                              project_id varchar(20), \
+                              run_id varchar(20), \
+                              avgDepth numeric, \
+                              avgDup numeric, \
+                              avgQ30 numeric, \
+                              avgYield numeric, \
+                              numSamples integer, \
+                              sumBases bigint, \
+                              avgVCFDepth numeric, \
+                              PRIMARY KEY (entry_id), \
+                              FOREIGN KEY (run_id) REFERENCES runs(run_id) \
+                              );")
+        conn.commit()
+        conn.close()
+    except psycopg2.Error as coyote:
+        print (coyote)    
 
 # Gets run info from database
 def getRun(runData):
