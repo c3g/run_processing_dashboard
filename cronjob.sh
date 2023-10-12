@@ -10,3 +10,5 @@ else
         rm $file
     done
 fi
+
+/lb/scratch/jying/test

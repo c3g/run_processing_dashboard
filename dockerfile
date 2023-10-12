@@ -20,3 +20,6 @@ COPY RunDashboard/app.R /home/app
 
 CMD ["R", "-e", "shiny::runApp('/home/app', host='0.0.0.0', port=3838)"]
 EXPOSE 3838
+
+# cron job, needs to be added to another build stage
+# CMD ["*/10 * * * * /root/cronjob.sh >/dev/null 2>&1"]
