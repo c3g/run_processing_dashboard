@@ -20,7 +20,7 @@ con <- DBI::dbConnect(RPostgres::Postgres(),
                       user = dbconfig$user,
                       password = dbconfig$password,
                       port = dbconfig$port)
-alldf <- DBI::dbGetQuery(con, 'SELECT * FROM runs JOINS project_entry ON run_id')
+alldf <- DBI::dbGetQuery(con, 'SELECT * FROM runs NATURAL JOIN project_entry')
 alldf$seqDate <- as.Date(alldf$seqDate)
 dbDisconnect(con)
 
