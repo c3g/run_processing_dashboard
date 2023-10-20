@@ -1,9 +1,11 @@
-FROM python:3.10
+FROM python:3.9
 
 LABEL maintainer="USER huang.jie_ying@computationalgenomics.ca"
 
 # installs libraries
-RUN pip install configparser sys json psycopg2 datetime
+RUN pip install psycopg2
+RUN pip install datetime
+RUN pip install configparser
 
 WORKDIR /app/
 
@@ -16,11 +18,12 @@ COPY RunDashboard/database.ini /app/database.ini
 
 COPY RunDashboard/cronjob.sh /app/cronjob.sh
 
-COPY RunDashboard/data/ /app/data/
+RUN mkdir -p /app/data
+
+RUN ls -F
 
 # need to fix command
-CMD ["R", "-e", "shiny::runApp('/home/app', host='0.0.0.0', port=3838)"]
-EXPOSE 3939
+CMD []
 
 # cron job, needs to be added to another build stage
 # CMD ["*/10 * * * * /root/cronjob.sh >/dev/null 2>&1"]
