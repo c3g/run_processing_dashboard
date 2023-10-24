@@ -13,8 +13,6 @@ from config import config
 
 # parses data for run table        
 def runDescrambler(data):
-    
-
     header = data['config_report_header_info']
     run_id = header[0]['Run']
     instrument = header[1]['Instrument']

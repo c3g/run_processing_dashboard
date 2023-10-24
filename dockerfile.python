@@ -18,12 +18,13 @@ COPY RunDashboard/database.ini /app/database.ini
 
 COPY RunDashboard/cronjob.sh /app/cronjob.sh
 
-RUN mkdir -p /app/data
+# RUN mkdir -p /app/data
+COPY RunDashboard/data/multiqc_data_3MCCDRX3.json /app/data/multiqc_data_3MCCDRX3.json
 
 RUN ls -F
 
 # need to fix command
-CMD []
+CMD ["python3", "descrambler.py", "./data/multiqc_data_3MCCDRX3.json"]
 
 # cron job, needs to be added to another build stage
 # CMD ["*/10 * * * * /root/cronjob.sh >/dev/null 2>&1"]
