@@ -3,8 +3,8 @@
 # if there are any, will call descrambler on each file then remove the json file
 # if there are none, will exit
 
-if [ $(find ./data/*.json | wc -l) -gt 0 ]; then
-    for file in $(find data/*.json)
+if [ $(find /app/data/*.json | wc -l) -gt 0 ]; then
+    for file in $(find /app/data/*.json)
     do
   	    python3 descrambler.py $file
         rm $file
