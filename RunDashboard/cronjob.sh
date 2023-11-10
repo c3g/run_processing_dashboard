@@ -6,7 +6,7 @@
 if [ $(find /app/data/*.json | wc -l) -gt 0 ]; then
     for file in $(find /app/data/*.json)
     do
-  	    python3 descrambler.py $file
+  	    sudo python3 /app/descrambler.py $file
         rm $file
     done
 else

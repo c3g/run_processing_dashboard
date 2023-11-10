@@ -4,21 +4,33 @@ LABEL maintainer="USER huang.jie_ying@computationalgenomics.ca"
 WORKDIR /app/
 
 RUN apt-get update && apt-get install -y \
-    cron
+    cron \
+    vim \
+    tree \
+    dos2unix \
+    sudo 
 
 # installs python libraries
-RUN pip install psycopg2 datetime configparser
+RUN sudo pip install \
+    psycopg2 \
+    datetime \
+    configparser
 
 # copy files to container
 COPY RunDashboard/config.py /app/config.py
 COPY RunDashboard/descrambler.py /app/descrambler.py
 COPY RunDashboard/functions.py /app/functions.py
 COPY RunDashboard/database.ini /app/database.ini
-COPY RunDashboard/crontab /app/crontab
 COPY RunDashboard/cronjob.sh /app/cronjob.sh
 
-RUN chmod 0644 /app/crontab
-RUN chmod 0644 /app/cronjob.sh
+# gives permissions to script
+RUN chmod 775 /app/cronjob.sh
+# converts script from windows format to unix
+RUN dos2unix /app/cronjob.sh
+
+# adds cronjob to crontab
+# RUN echo "* * * * * bash /app/cronjob.sh >> /app/test.log 2>&1" | crontab -
+RUN echo "* * * * * sudo python3 /app/descrambler.py /app/data/multiqc_data_3MCCDRX3.json > /app/test.log 2>&1" | crontab -
 
 # RUN mkdir -p /app/data
 COPY RunDashboard/data/multiqc_data_3MCCDRX3.json /app/data/multiqc_data_3MCCDRX3.json

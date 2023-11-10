@@ -1,6 +1,6 @@
 from configparser import ConfigParser
 
-def config(filename='./database.ini', section="postgresql"):
+def config(filename='/app/database.ini', section="postgresql"):
     parser = ConfigParser()
     parser.read(filename)
 
