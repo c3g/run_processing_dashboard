@@ -1,5 +1,19 @@
 # run_processing_dashboard
-Extracts run metrics from multiQC json files, stores them in a database, and displays them in a dashboard
+Aggregates summary metrics from MultiQC reports and displays them in an interactive dashboard.
+
+## Table of Contents
+- [Overview](#overview)
+- [Usage](#usage)
+- [Configuration](#configuration)
+
+## Overview
+![overview of scripts](overview.png)
+
+The run processing dashboard is divided into 2 parts:
+- data extraction
+- interactive dashboard
+
+The python scripts descrambler.py and functions.py will reside on Abacus. When Freezeman finishes processing a run and generates a MultiQC report, the path to the JSON file can be provided to descrambler.py via command line. Summary metrics will then be extracted and supplied to the PostGreSQL database located on a VM. The dashboard app.R is deployed on the VM in a container. Clients will be able to access the dashboard with the url https://dashrunr-c3g.dev-sd4h.ca.
 
 ## Usage
 ### Data extraction
