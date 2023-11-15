@@ -7,15 +7,20 @@ library(shinythemes)
 library(DT)
 library(DBI)
 library(RPostgres)
+library(ini)
+
+# Parsing config file
+dbconfig <- read.ini("database.ini")
+dbconfig <- dbconfig$postgresql
 
 # Database connect -----
 con <- DBI::dbConnect(RPostgres::Postgres(),
-                      host = "",
-                      dbname = "",
-                      user = "",
-                      password = "",
-                      port = 0)
-alldf <- DBI::dbGetQuery(con, 'SELECT * FROM runs')
+                      host = dbconfig$host,
+                      dbname = dbconfig$database,
+                      user = dbconfig$user,
+                      password = dbconfig$password,
+                      port = dbconfig$port)
+alldf <- DBI::dbGetQuery(con, 'SELECT * FROM runs NATURAL JOIN project_entry')
 alldf$seqDate <- as.Date(alldf$seqDate)
 dbDisconnect(con)
 

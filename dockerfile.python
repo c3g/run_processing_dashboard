@@ -1,0 +1,36 @@
+FROM python:3.9
+LABEL maintainer="USER huang.jie_ying@computationalgenomics.ca"
+
+WORKDIR /app/
+
+RUN apt-get update && apt-get install -y \
+    cron \
+    vim \
+    tree \
+    dos2unix \
+    sudo 
+
+# installs python libraries
+RUN sudo pip install \
+    psycopg2 \
+    datetime \
+    configparser
+
+# copy files to container
+COPY RunDashboard/config.py /app/config.py
+COPY RunDashboard/descrambler.py /app/descrambler.py
+COPY RunDashboard/functions.py /app/functions.py
+COPY RunDashboard/database.ini /app/database.ini
+COPY RunDashboard/cronjob.sh /app/cronjob.sh
+
+# gives permissions to script
+RUN chmod 775 /app/cronjob.sh
+# converts script from windows format to unix
+RUN dos2unix /app/cronjob.sh
+
+# adds cronjob to crontab
+RUN echo "*/10 * * * * sudo bash /app/cronjob.sh >> /app/cronjob.log 2>&1" | crontab -
+
+RUN mkdir -p /app/data
+
+CMD ["cron", "-f"]

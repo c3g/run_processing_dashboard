@@ -1,5 +1,6 @@
 import psycopg2
 from datetime import datetime
+from config import config
 
 #============================== Table of contents ======================================
 # Database connection settings
@@ -7,13 +8,6 @@ from datetime import datetime
 # Metric calculations
 # Checks and printouts
 # Database operations
-
-#============================ db connection settings ===================================
-dbname="your_db_name"
-user="your_db_user"
-password="your_db_password"
-host="your_db_host"
-port="your_db_port"
 
 # ========================== extraction of multiqc data ================================
 
@@ -191,15 +185,47 @@ def checkEntry(entryData):
         print (coyote)
 
 # =============================== Database operations ==================================
+# creates tables if not there
+def init():
+    try: 
+        params = config()
+        conn = psycopg2.connect(**params)
+        conn.cursor().execute("CREATE TABLE IF NOT EXISTS runs ( \
+                              run_id varchar(20), \
+                              instrument varchar(20), \
+                              flowcell varchar(20), \
+                              seqtype varchar(20), \
+                              seqdate date, \
+                              PRIMARY KEY (run_id) \
+                              );")
+        conn.cursor().execute("CREATE TABLE IF NOT EXISTS project_entry ( \
+                              entry_id varchar(20), \
+                              project_id varchar(20), \
+                              run_id varchar(20), \
+                              avgDepth numeric, \
+                              avgDup numeric, \
+                              avgQ30 numeric, \
+                              avgYield numeric, \
+                              numSamples integer, \
+                              sumBases bigint, \
+                              avgVCFDepth numeric, \
+                              PRIMARY KEY (entry_id), \
+                              FOREIGN KEY (run_id) REFERENCES runs(run_id) \
+                              );")
+        conn.commit()
+        conn.close()
+    except psycopg2.Error as coyote:
+        print (coyote)    
 
 # Gets run info from database
 def getRun(runData):
     try: 
         run_id = runData[0]
-        con = psycopg2.connect(dbname = dbname, user = user, password = password, host = host, port = port) 
-        check = con.cursor().execute("SELECT * FROM runs WHERE run_id = ?;", [run_id])
+        params = config()
+        conn = psycopg2.connect(**params)
+        check = conn.cursor().execute("SELECT * FROM runs WHERE run_id = ?;", [run_id])
         results = check.fetchall()
-        con.close()
+        conn.close()
         return results
     except psycopg2.Error as coyote:
         print (coyote)    
@@ -208,10 +234,11 @@ def getRun(runData):
 def getEntry(entryData):
     try: 
         entry_id = entryData[0]
-        con = psycopg2.connect(dbname = dbname, user = user, password = password, host = host, port = port) 
-        check = con.cursor().execute("SELECT * FROM project_entry WHERE entry_id = ?;", [entry_id])
+        params = config()
+        conn = psycopg2.connect(**params)
+        check = conn.cursor().execute("SELECT * FROM project_entry WHERE entry_id = ?;", [entry_id])
         results = check.fetchall()
-        con.close()
+        conn.close()
         return results
     except psycopg2.Error as coyote:
         print (coyote)
@@ -219,23 +246,25 @@ def getEntry(entryData):
 # Adds run into database
 def addRun(runData):
     try: 
-        con = psycopg2.connect(dbname = dbname, user = user, password = password, host = host, port = port) 
-        con.cursor().execute("INSERT INTO runs \
+        params = config()
+        conn = psycopg2.connect(**params) 
+        conn.cursor().execute("INSERT INTO runs \
                              (run_id, instrument, flowcell, seqtype, seqdate) \
                              values (?, ?, ?, ?, ?)", runData)
-        con.commit()
-        con.close()
+        conn.commit()
+        conn.close()
     except psycopg2.Error as coyote:
         print (coyote) 
 # Adds project entry into database
 def addEntry(entryData):
     try: 
-        con = psycopg2.connect(dbname = dbname, user = user, password = password, host = host, port = port) 
-        con.cursor().execute("INSERT INTO project_entry \
+        params = config()
+        conn = psycopg2.connect(**params)
+        conn.cursor().execute("INSERT INTO project_entry \
                              (entry_id, project_id, run_id, avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth,) \
                              values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", entryData)
-        con.commit()
-        con.close()
+        conn.commit()
+        conn.close()
     except psycopg2.Error as coyote:
         print (coyote) 
 
@@ -243,10 +272,11 @@ def addEntry(entryData):
 def deleteRun(runData):
     run_id = runData[0]
     try:
-        con = psycopg2.connect(dbname = dbname, user = user, password = password, host = host, port = port)
-        con.cursor().execute("DELETE FROM runs WHERE run_id=?", [run_id])
-        con.commit()
-        con.close()
+        params = config()
+        conn = psycopg2.connect(**params)
+        conn.cursor().execute("DELETE FROM runs WHERE run_id=?", [run_id])
+        conn.commit()
+        conn.close()
     except psycopg2.Error as coyote:
         print (coyote)
 
@@ -254,10 +284,11 @@ def deleteRun(runData):
 def deleteEntry(entryData):
     entry_id = entryData[0]
     try:
-        con = psycopg2.connect(dbname = dbname, user = user, password = password, host = host, port = port)
-        con.cursor().execute("DELETE FROM project_entry WHERE entry_id=?", [entry_id])
-        con.commit()
-        con.close()
+        params = config()
+        conn = psycopg2.connect(**params)
+        conn.cursor().execute("DELETE FROM project_entry WHERE entry_id=?", [entry_id])
+        conn.commit()
+        conn.close()
     except psycopg2.Error as coyote:
         print (coyote)
 
