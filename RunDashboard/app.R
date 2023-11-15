@@ -28,15 +28,60 @@ dbDisconnect(con)
 
 ui <- fluidPage(
   theme = shinytheme("cerulean"),
+  title = "DashRun'R",
   
-  titlePanel("Dashboard"),
+  #css elements for navigation bar
+  tags$style(HTML("
+      #navbar {
+          padding: 50px;
+          height: 100%;
+          position: fixed;
+          right: 0;
+          background-color: #FBF8EF;
+          border-radius: 10px;
+      }
+    ")),
   
-  sidebarLayout(
+  fluidRow(
+    # Outputs ------------------------------------------------------------------
+    column(9,
+      # loads image before 
+      conditionalPanel(
+        condition = "input.submit == false",
+        br(), br(),
+        HTML('<center><img src="logo.png", height = 400></center>'),
+        HTML('<center><h2>To get started, select dates then click "Submit dates"</h2></center>')
+      ),
+      conditionalPanel(
+        condition = "input.submit",
+        HTML('<img src="footer.png", height = 200>'),
+        highchartOutput("mainPlot"),
+        # Manages tabs
+        tabsetPanel(type = "tabs",
+                    tabPanel("Summary", 
+                             helpText("Summary of all data points within selected
+                                      date range."),
+                             tableOutput("summary")),
+                    
+                    tabPanel("Per project ID",
+                             helpText("Summary grouped by project ID."),
+                             tableOutput("project")),
+                    
+                    tabPanel("Per instrument", 
+                             helpText("Summary grouped by instrument."),
+                             tableOutput("instrument")),
+                    
+                    tabPanel("Per sequencing type",
+                             helpText("Summary grouped by sequencing type."),
+                             tableOutput("assay"))),
+      ),
+      
+      DT::dataTableOutput("data")
+    ), #column
     
     # Inputs -------------------------------------------------------------------
-    
-    sidebarPanel(
-      width = 3,
+    column(3,
+           id = "navbar",
       
       h4("Load dataset"),
       
@@ -47,66 +92,56 @@ ui <- fluidPage(
       
       actionButton(inputId = "submit",
                    label = "Submit dates"),
-      
-      checkboxInput(
-        inputId = "table",
-        label = "Show data table of dates selected",
-        value = FALSE),
-      
-      br(),
-      br(),
-      
-      h4("Graph options"),
-      
-      helpText("Changes metric used to plot line graph"),
-      
-      selectInput(
-        inputId = "y",
-        label = "Choose metric",
-        choices = c("Number of samples" = "numSamples", 
-                    "Number of bases" = "sumBases", 
-                    "Average depth" = "avgDepth", 
-                    "Average yield" = "avgYield", 
-                    "Average duplication rate" = "avgDup", 
-                    "Average Q30" = "avgQ30",
-                    "Average VCF Depth" = "avgVCFDepth")),
-      
-      checkboxInput(
-        inputId = "zero",
-        label = "Set y-axis to start at 0",
-        value = FALSE),
-      
-    ),
-    
-    # Outputs ------------------------------------------------------------------
-    
-    mainPanel(
-      width = 8,
-      highchartOutput("mainPlot"),
-      
-      # Manages tabs
-      tabsetPanel(type = "tabs",
-                  tabPanel("Summary", 
-                           helpText("Summary of all data points within selected
-                                    date range."),
-                           tableOutput("summary")),
-                  
-                  tabPanel("Per project ID",
-                           helpText("Summary grouped by project ID."),
-                           tableOutput("project")),
-                  
-                  tabPanel("Per instrument", 
-                           helpText("Summary grouped by instrument."),
-                           tableOutput("instrument")),
-                  
-                  tabPanel("Per sequencing type",
-                           helpText("Summary grouped by sequencing type."),
-                           tableOutput("assay"))),
-      
-      DT::dataTableOutput("data")
-      )
+     
+       #displays after dates are submitted
+      conditionalPanel(
+        condition = "input.submit",
+        checkboxInput(
+          inputId = "table",
+          label = "Show data table of dates selected",
+          value = FALSE),
+        
+        br(),
+        
+        h4("Graph options"),
+        
+        helpText("Changes metric used to plot line graph"),
+        
+        selectInput(
+          inputId = "y",
+          label = "Choose metric",
+          choices = c("Number of samples" = "numSamples", 
+                      "Number of bases" = "sumBases", 
+                      "Average depth" = "avgDepth", 
+                      "Average yield" = "avgYield", 
+                      "Average duplication rate" = "avgDup", 
+                      "Average Q30" = "avgQ30",
+                      "Average VCF Depth" = "avgVCFDepth")),
+        
+        checkboxInput(
+          inputId = "zero",
+          label = "Set y-axis to start at 0",
+          value = FALSE),
+              
+        br(),
+        
+        h4("Download tables"),
+        helpText("Download datasets generated in .csv format"),
+        
+        selectInput(
+          inputId = "dldata",
+          label = "Choose which dataset to download",
+          choices = c("Summary table" = "summary", 
+                      "Per project ID" = "projectId", 
+                      "Per instrument" = "instrument", 
+                      "Per sequencing type" = "seqtype",
+                      "Full data table of dates selected" = "fulldata")),
+        
+        downloadButton("downloadData", "Download")
+      ),
     )
-  )
+  ) #fluidrow
+  ) #fluidpage
 
 # SERVER -----------------------------------------------------------------------
 
@@ -120,6 +155,9 @@ server <- function(input, output) {
   # Plot -----------------------------------------------------------------------
   #---- df with only metrics selected
   plot_df <- reactive({
+    validate(
+      need(nrow(runsdf()) > 0 , "No data for period selected. Please select another date range then click 'Submit dates'")
+    )
     runsdf() %>%
       select(seqDate, input$y) %>%
       rename(x_date = seqDate,
@@ -278,7 +316,6 @@ server <- function(input, output) {
     assayTable()
   })
   
-  
   #---- shows datatable of what was selected
   output$data <- DT::renderDataTable({
     if (input$table){
@@ -292,6 +329,29 @@ server <- function(input, output) {
       )
        }
   })
+
+  # Downloads ------------------------------------------------------------------
+  downldata <- reactive({
+    switch (input$dldata,
+            summary = summaryTable(),
+            projectId = projectTable(),
+            instrument = instrumentTable(),
+            seqtype = assayTable(),
+            fulldata = runsdf())
+  })
+  
+  #creates the download file name
+  filename <- reactive({
+    paste(input$dldata, input$dates[1], "_to_", input$dates[2], ".csv", sep = "")
+  })
+  
+  #downloads the data
+  output$downloadData <- downloadHandler(
+    filename = function() {
+      paste(filename())},
+    content = function(file) {
+      write.csv(downldata(), file)
+    })
 }
 
 # Create a Shiny app object ----------------------------------------------------

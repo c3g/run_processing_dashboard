@@ -1,0 +1,56 @@
+---
+- name: Auto Deploy
+  hosts: localhost
+  remote_user: rocky
+  become: true
+
+  vars_files:
+    - vars.yml
+
+  tasks:
+  - name: Check If Docker Is Installed
+    command: docker --version
+    register: docker_valid
+    ignore_errors: yes
+
+  - name: Debug Docker Output
+    debug:
+      var: docker_valid
+
+  - name: Stop all container images
+    shell: docker stop $(docker ps -a -q)
+    when: not docker_valid.failed
+    ignore_errors: yes
+
+  - name: Delete every cache
+    shell: docker system prune -a -f 
+    when: not docker_valid.failed
+
+  - name: Delete all images
+    shell: docker image ls -q | xargs -I {} docker image rm -f {}
+    when: not docker_valid.failed
+
+  - name: Delete folder of Git clone
+    shell: rm -rf /mnt/rshiny/*
+    when: not docker_valid.failed
+    
+  - name: Retrieve run processing dashboard and verify if the cheksum is okay
+    git:
+      repo: https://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@github.com/c3g/run_processing_dashboard.git  
+      dest: "{{ rshiny_folder }}"
+      version: main
+      force: yes
+    when: not docker_valid.failed
+
+  - name: Build image and with build args
+    shell: docker build -t "shiny-app:Dockerfile" /mnt/rshiny/
+    when: not docker_valid.failed
+
+  - name: Get the images name
+    shell: docker images  | awk '{print $3}' | tail -n +2
+    register: image_name
+    when: not docker_valid.failed
+
+  - name: Launch Rshiny app
+    shell: docker run -d -v /mnt/rshiny/docker-rshiny/:/tmp/  -p 3838:3838 {{ image_name.stdout }}
+    when: not docker_valid.failed

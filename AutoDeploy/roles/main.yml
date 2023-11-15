@@ -1,0 +1,7 @@
+---
+- hosts: localhost
+  tasks:
+    - debug:
+        msg: Auto deploy
+
+- import_playbook: Rshiny/tasks/Auto-Deploy.yml
