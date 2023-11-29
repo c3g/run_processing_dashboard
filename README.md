@@ -1,5 +1,5 @@
 # run_processing_dashboard
-Aggregates summary metrics from MultiQC reports and displays them in an interactive dashboard.
+Aggregates summary metrics from Freezeman MultiQC reports and displays them in an interactive dashboard.
 
 ## Table of Contents
 - [Overview](#overview)
@@ -13,7 +13,11 @@ The run processing dashboard is divided into 2 parts:
 - data extraction
 - interactive dashboard
 
-The python scripts descrambler.py and functions.py will reside on Abacus. When Freezeman finishes processing a run and generates a MultiQC report, the path to the JSON file can be provided to descrambler.py via command line. Summary metrics will then be extracted and supplied to the PostGreSQL database located on a VM. The dashboard app.R is deployed on the VM in a container. Clients will be able to access the dashboard with the url https://dashrunr-c3g.dev-sd4h.ca.
+1. Data processed on Abacus will be copied onto the /data folder of the container issued from dockerfile.python, which is deployed on a VM. Only the json of the Freezeman MultiQC is needed.
+2. A cronjob in the container will check for the presence of json files in the /data folder every 10 minutes. If there is such a file, descrambler.py will be run on that file, after which the json file will be deleted from the /data folder.
+3. descrambler.py parses through the json file and compiles metrics needed. It then inserts the data into a PostGreSQL database, which is also located in the VM. If there is already an entry with the same run info, the metrics will get updated instead.
+4. In another container deployed from dockerfile.dashboard, app.R contains the interactive dashboard. It extracts data from the PostGreSQL database.
+5. Clients are able to access the interactive dashboard via https://dashrunr-c3g.dev-sd4h.ca.
 
 ## Usage
 ### Data extraction
