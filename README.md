@@ -20,16 +20,11 @@ The run processing dashboard is divided into 2 parts:
 5. Clients are able to access the interactive dashboard via https://dashrunr-c3g.dev-sd4h.ca.
 
 ## Usage
-### Data extraction
-
-### Setting up
-### Importing data to database
 ### Dashboard
-Open dashboard.R in Rstudio, then click on Run App on top right of script. Need to have shiny installed.
 
 ## Data sources and calculations
 ### Extraction
-All metrics are extracted and calculated from multiQC json files. The json parser has been written to extract data from multiQC json files issued from Freezeman, using C3G's custom template. They are then stored in a simple sqlite3 database contained in the data folder called runData.db.
+All metrics are extracted and calculated from multiQC json files. The json parser has been written to extract data from multiQC json files issued from Freezeman, using C3G's custom template. They are then stored in a PostGreSQL database.
 **size**
 
 
