@@ -4,19 +4,31 @@ import json
 
 def descrambler(road):
     # creating tables in database if not already created
+    print("in descrambler.py starting functions.init")
     functions.init()
+    print("init successful")
 
     # data prep
+    print("in descrambler.py reading json file")
     with open(road) as json_data:
         data = json.load(json_data)
+    print("json reading successful")
 
     # parses data for run table
+    print("in descrambler.py descrambling data")
     (run_id, instrument, flowcell, seqtype, date) = functions.runDescrambler(data)
+    print("data descrambling successful")
+    print("in descrambler.py assembling runData")
     runData = [run_id, instrument, flowcell, seqtype, date] # entry in run table
+    print("runData assembly successful")
+
+    print("in descrambler.py contextRun")
     functions.contextRun(runData) # prints to screen run information received
+    print("in descrambler.py checkRun")
     functions.checkRun(runData)
 
     #separates run data into projects
+    print("in descrambler.py assembling project_dict")
     project_dict = functions.descramble_projects(data)
 
     # parses data for project_entry table

@@ -31,6 +31,9 @@ RUN dos2unix /app/cronjob.sh
 # adds cronjob to crontab
 RUN echo "*/10 * * * * sudo bash /app/cronjob.sh >> /app/cronjob.log 2>&1" | crontab -
 
-RUN mkdir -p /app/data
+#RUN mkdir -p /app/data
+
+# test for t7
+COPY t7 /app/data
 
 CMD ["cron", "-f"]

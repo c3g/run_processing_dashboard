@@ -13,20 +13,23 @@ from config import config
 
 # parses data for run table        
 def runDescrambler(data):
+    print("descrambling metadata ...")
     header = data['config_report_header_info']
     run_id = header[0]['Run']
     instrument = header[1]['Instrument']
     flowcell = header[2]['Flowcell']
     seqtype = header[3]['Seqtype']
-    roadName = data['config_analysis_dir']
+    roadName = data['config_analysis_dir_abs']
     seqdate = (((roadName[0].split('/'))[-1]).split('_'))[0]
     seqdate = datetime.strptime(seqdate, '%y%m%d')
     seqdate = seqdate.date()
+    print("finished descrambling metadata")
     
     return [run_id, instrument, flowcell, seqtype, seqdate]
 
 # divides run into projects
 def descramble_projects(data):
+    print("descrambling projects ...")
     project_id_data = data['report_general_stats_data'][0]
     project_dict = {}
     
@@ -41,6 +44,7 @@ def descramble_projects(data):
 
 # parses data for project_entry table
 def entryDescrambler(data, project_id, project_dict, run_id):
+    print("descrambling entry data ...")
     (avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth) = descramble_metrics(data, project_id, project_dict)
     entry_id = id + run_id
     entryData = [entry_id, project_id, run_id, avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth]
@@ -48,14 +52,22 @@ def entryDescrambler(data, project_id, project_dict, run_id):
 
 # extracts metrics per project id
 def descramble_metrics(data, project_id, project_dict):
+    print("descrambling metrics ...")
     numSamples = len(project_dict[project_id])
+    print("found number of samples")
 
     sumBases = descramble_sumBases(project_id, project_dict, data)
+    print("found total bases")
     avgDepth = descramble_avgDepth(project_id, project_dict, data, numSamples)
+    print("found average depth")
     avgYield = descramble_avgYield(project_id, project_dict, data, numSamples)
+    print("found average yield")
     avgQ30 = descramble_avgQ30(project_id, project_dict, data, numSamples)
+    print("found average Q30")
     avgDup = descramble_avgDup(project_id, project_dict, data, numSamples)
+    print("found average duplication rate")
     avgVCFDepth = descramble_avgVCFDepth(project_id, project_dict, data, numSamples)
+    print("found average depth in VCF files")
 
     return [avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth]
 
@@ -154,7 +166,8 @@ def contextEntry(entryData):
 
 # Checks if a run is already in database and triggers actions
 def checkRun(runData):
-    try:
+    print("checking runData ... ")
+"""     try:
         results = getRun(runData)
         if len(results) > 0:
             print("\nA run in the database already has this run ID. Current entry in database: \n", results, \
@@ -166,11 +179,12 @@ def checkRun(runData):
             print("\nThe run will be added to the database")
             addRun(runData)
     except psycopg2.Error as coyote:
-        print (coyote)
+        print (coyote) """
 
 # Checks if an entry is already in database and triggers actions
 def checkEntry(entryData):
-    try:
+    print("checking entryData ...")
+"""     try:
         results = getEntry(entryData)
         if len(results) > 0:
             print("\nAn entry in the database already has this run name. Current entry in database: \n", results, \
@@ -182,7 +196,7 @@ def checkEntry(entryData):
             print("\nThe run will be added to the database")
             addEntry(entryData)
     except psycopg2.Error as coyote:
-        print (coyote)
+        print (coyote) """
 
 # =============================== Database operations ==================================
 # creates tables if not there
