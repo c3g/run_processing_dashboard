@@ -1,4 +1,4 @@
-import psycopg2
+""" import psycopg2 """
 from datetime import datetime
 from config import config
 
@@ -139,13 +139,21 @@ def descramble_avgVCFDepth(project_id, project_dict, data, numSamples):
     return avgVCFDepth
 
 def descramble_sumBases(project_id, project_dict, data):
+    print("in descramble_sumBases")
     sumBases = 0
     report_stats = data['report_general_stats_data'][4]
-    for sample in project_dict[project_id]:
-        if sample in report_stats.keys():
-            sumBases += report_stats[sample]["TotalNbCoveredBases"]
-        else:
-            pass
+    try:
+        for sample in project_dict[project_id]:
+            print("for this sample in project_dict: ", sample)
+            if sample in report_stats.keys():
+                print("this sample is in report_stats.keys()")
+                sumBases += report_stats[sample]["TotalNbCoveredBases"]
+                print("added to total of bases")
+            else:
+                print("sample not in the keys")
+                #pass
+    except Exception as coyote:
+        print(coyote)
 
     return sumBases
 
@@ -166,7 +174,7 @@ def contextEntry(entryData):
 
 # Checks if a run is already in database and triggers actions
 def checkRun(runData):
-    print("checking runData ... ")
+    print("checking runData ... skipping ...")
 """     try:
         results = getRun(runData)
         if len(results) > 0:
@@ -200,7 +208,7 @@ def checkEntry(entryData):
 
 # =============================== Database operations ==================================
 # creates tables if not there
-def init():
+""" def init():
     try: 
         params = config()
         conn = psycopg2.connect(**params)
@@ -319,4 +327,4 @@ def replaceEntry(entryData):
         deleteEntry(entryData)
         addEntry(entryData)
     except psycopg2.Error as coyote:
-        print (coyote)
+        print (coyote) """
