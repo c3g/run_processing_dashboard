@@ -1,6 +1,6 @@
 """ import psycopg2 """
 from datetime import datetime
-from config import config
+from config import dbConfig
 
 #============================== Table of contents ======================================
 # Database connection settings
@@ -72,11 +72,14 @@ def check0(sumMetric, numSamples):
 # calculates average depth
 def descramble_avgDepth(project_id, project_dict, data, numSamples):
     sumDepth = 0
-    general_multiqc = data['report_saved_raw_data']['multiqc_general_stats']
+    #general_multiqc = data['report_saved_raw_data']['multiqc_general_stats']
     for sample in project_dict[project_id]:
-        if sample in general_multiqc.keys():
-            if general_multiqc[sample].get("Alignment Metrics_mqc-generalstats-alignment_metrics-MeanCoverage") != None:
-                sumDepth += general_multiqc[sample].get("Alignment Metrics_mqc-generalstats-alignment_metrics-MeanCoverage")
+    #    if sample in general_multiqc.keys():
+        if sample in depth.keys():
+        #    if general_multiqc[sample].get("Alignment Metrics_mqc-generalstats-alignment_metrics-MeanCoverage") != None:
+            if depth[sample].get("Alignment Metrics_mqc-generalstats-alignment_metrics-MeanCoverage") != None:
+            #    sumDepth += general_multiqc[sample].get("Alignment Metrics_mqc-generalstats-alignment_metrics-MeanCoverage")
+                sumDepth += depth[sample].get("Alignment Metrics_mqc-generalstats-alignment_metrics-MeanCoverage")
             else:
                 numSamples -= 1
         else:
@@ -209,7 +212,7 @@ def checkEntry(entryData):
 # creates tables if not there
 """ def init():
     try: 
-        params = config()
+        params = dbConfig()
         conn = psycopg2.connect(**params)
         conn.cursor().execute("CREATE TABLE IF NOT EXISTS runs ( \
                               run_id varchar(20), \
@@ -242,7 +245,7 @@ def checkEntry(entryData):
 def getRun(runData):
     try: 
         run_id = runData[0]
-        params = config()
+        params = dbConfig()
         conn = psycopg2.connect(**params)
         check = conn.cursor().execute("SELECT * FROM runs WHERE run_id = ?;", [run_id])
         results = check.fetchall()
@@ -255,7 +258,7 @@ def getRun(runData):
 def getEntry(entryData):
     try: 
         entry_id = entryData[0]
-        params = config()
+        params = dbConfig()
         conn = psycopg2.connect(**params)
         check = conn.cursor().execute("SELECT * FROM project_entry WHERE entry_id = ?;", [entry_id])
         results = check.fetchall()
@@ -267,7 +270,7 @@ def getEntry(entryData):
 # Adds run into database
 def addRun(runData):
     try: 
-        params = config()
+        params = dbConfig()
         conn = psycopg2.connect(**params) 
         conn.cursor().execute("INSERT INTO runs \
                              (run_id, instrument, flowcell, seqtype, seqdate) \
@@ -279,7 +282,7 @@ def addRun(runData):
 # Adds project entry into database
 def addEntry(entryData):
     try: 
-        params = config()
+        params = dbConfig()
         conn = psycopg2.connect(**params)
         conn.cursor().execute("INSERT INTO project_entry \
                              (entry_id, project_id, run_id, avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth,) \
@@ -293,7 +296,7 @@ def addEntry(entryData):
 def deleteRun(runData):
     run_id = runData[0]
     try:
-        params = config()
+        params = dbConfig()
         conn = psycopg2.connect(**params)
         conn.cursor().execute("DELETE FROM runs WHERE run_id=?", [run_id])
         conn.commit()
@@ -305,7 +308,7 @@ def deleteRun(runData):
 def deleteEntry(entryData):
     entry_id = entryData[0]
     try:
-        params = config()
+        params = dbConfig()
         conn = psycopg2.connect(**params)
         conn.cursor().execute("DELETE FROM project_entry WHERE entry_id=?", [entry_id])
         conn.commit()
