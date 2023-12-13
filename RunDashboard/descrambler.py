@@ -26,7 +26,6 @@ def descrambler(road):
         entryData = functions.entryDescrambler(data, project_id, project_dict, run_id)
         functions.contextEntry(entryData)
         functions.checkEntry(entryData)
-        print("in descrambler.py 1 entry data done")
 
 # command line input
 # if __name__ == "__main__":

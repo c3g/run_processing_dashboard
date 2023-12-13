@@ -13,7 +13,6 @@ from config import config
 
 # parses data for run table        
 def runDescrambler(data):
-    print("descrambling metadata ...")
     header = data['config_report_header_info']
     run_id = header[0]['Run']
     instrument = header[1]['Instrument']
@@ -23,13 +22,11 @@ def runDescrambler(data):
     seqdate = (((roadName[0].split('/'))[-1]).split('_'))[0]
     seqdate = datetime.strptime(seqdate, '%y%m%d')
     seqdate = seqdate.date()
-    print("finished descrambling metadata")
     
     return [run_id, instrument, flowcell, seqtype, seqdate]
 
 # divides run into projects
 def descramble_projects(data):
-    print("descrambling projects ...")
     project_id_data = data['report_general_stats_data'][0]
     project_dict = {}
     
@@ -44,30 +41,20 @@ def descramble_projects(data):
 
 # parses data for project_entry table
 def entryDescrambler(data, project_id, project_dict, run_id):
-    print("descrambling entry data ...")
     (avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth) = descramble_metrics(data, project_id, project_dict)
-    entry_id = id + run_id
+    entry_id = project_id + run_id
     entryData = [entry_id, project_id, run_id, avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth]
     return entryData
 
 # extracts metrics per project id
 def descramble_metrics(data, project_id, project_dict):
-    print("descrambling metrics ...")
     numSamples = len(project_dict[project_id])
-    print("found number of samples")
-
     sumBases = descramble_sumBases(project_id, project_dict, data)
-    print("found total bases")
     avgDepth = descramble_avgDepth(project_id, project_dict, data, numSamples)
-    print("found average depth")
     avgYield = descramble_avgYield(project_id, project_dict, data, numSamples)
-    print("found average yield")
     avgQ30 = descramble_avgQ30(project_id, project_dict, data, numSamples)
-    print("found average Q30")
     avgDup = descramble_avgDup(project_id, project_dict, data, numSamples)
-    print("found average duplication rate")
     avgVCFDepth = descramble_avgVCFDepth(project_id, project_dict, data, numSamples)
-    print("found average depth in VCF files")
 
     return [avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth]
 
@@ -88,7 +75,9 @@ def descramble_avgDepth(project_id, project_dict, data, numSamples):
     general_multiqc = data['report_saved_raw_data']['multiqc_general_stats']
     for sample in project_dict[project_id]:
         if sample in general_multiqc.keys():
-            sumDepth += general_multiqc[sample]["Alignment Metrics_mqc-generalstats-alignment_metrics-MeanCoverage"]
+            print("these are the values for sample", sample)
+            print(general_multiqc[sample].get('Alignment Metrics_mqc-generalstats-alignment_metrics-MeanCoverage'))
+            sumDepth += general_multiqc[sample].get("Alignment Metrics_mqc-generalstats-alignment_metrics-MeanCoverage")
         else:
             numSamples -= 1
     avgDepth = check0(sumDepth, numSamples)
@@ -139,19 +128,14 @@ def descramble_avgVCFDepth(project_id, project_dict, data, numSamples):
     return avgVCFDepth
 
 def descramble_sumBases(project_id, project_dict, data):
-    print("in descramble_sumBases")
     sumBases = 0
     report_stats = data['report_general_stats_data'][4]
     try:
         for sample in project_dict[project_id]:
-            print("for this sample in project_dict: ", sample)
             if sample in report_stats.keys():
-                print("this sample is in report_stats.keys()")
                 sumBases += report_stats[sample]["TotalNbCoveredBases"]
-                print("added to total of bases")
             else:
-                print("sample not in the keys")
-                #pass
+                pass
     except Exception as coyote:
         print(coyote)
 
@@ -174,7 +158,7 @@ def contextEntry(entryData):
 
 # Checks if a run is already in database and triggers actions
 def checkRun(runData):
-    print("checking runData ... skipping ...")
+    print("skippint checkRun")
 """     try:
         results = getRun(runData)
         if len(results) > 0:
@@ -191,7 +175,7 @@ def checkRun(runData):
 
 # Checks if an entry is already in database and triggers actions
 def checkEntry(entryData):
-    print("checking entryData ...")
+    print("skipping checkEntry")
 """     try:
         results = getEntry(entryData)
         if len(results) > 0:
