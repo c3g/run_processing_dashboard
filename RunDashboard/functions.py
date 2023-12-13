@@ -1,4 +1,4 @@
-""" import psycopg2 """
+import psycopg2 
 from datetime import datetime
 from config import config
 
@@ -173,8 +173,7 @@ def contextEntry(entryData):
 
 # Checks if a run is already in database and triggers actions
 def checkRun(runData):
-    print("skippint checkRun")
-"""     try:
+    try:
         results = getRun(runData)
         if len(results) > 0:
             print("\nA run in the database already has this run ID. Current entry in database: \n", results, \
@@ -186,12 +185,11 @@ def checkRun(runData):
             print("\nThe run will be added to the database")
             addRun(runData)
     except psycopg2.Error as coyote:
-        print (coyote) """
+        print (coyote)
 
 # Checks if an entry is already in database and triggers actions
 def checkEntry(entryData):
-    print("skipping checkEntry")
-"""     try:
+    try:
         results = getEntry(entryData)
         if len(results) > 0:
             print("\nAn entry in the database already has this run name. Current entry in database: \n", results, \
@@ -203,11 +201,11 @@ def checkEntry(entryData):
             print("\nThe run will be added to the database")
             addEntry(entryData)
     except psycopg2.Error as coyote:
-        print (coyote) """
+        print (coyote)
 
 # =============================== Database operations ==================================
 # creates tables if not there
-""" def init():
+def init():
     try: 
         params = config()
         conn = psycopg2.connect(**params)
@@ -326,4 +324,4 @@ def replaceEntry(entryData):
         deleteEntry(entryData)
         addEntry(entryData)
     except psycopg2.Error as coyote:
-        print (coyote) """
+        print (coyote)
