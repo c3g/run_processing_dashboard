@@ -75,9 +75,10 @@ def descramble_avgDepth(project_id, project_dict, data, numSamples):
     general_multiqc = data['report_saved_raw_data']['multiqc_general_stats']
     for sample in project_dict[project_id]:
         if sample in general_multiqc.keys():
-            print("these are the values for sample", sample)
-            print(general_multiqc[sample].get('Alignment Metrics_mqc-generalstats-alignment_metrics-MeanCoverage'))
-            sumDepth += general_multiqc[sample].get("Alignment Metrics_mqc-generalstats-alignment_metrics-MeanCoverage")
+            if general_multiqc[sample].get("Alignment Metrics_mqc-generalstats-alignment_metrics-MeanCoverage") != None:
+                sumDepth += general_multiqc[sample].get("Alignment Metrics_mqc-generalstats-alignment_metrics-MeanCoverage")
+            else:
+                numSamples -= 1
         else:
             numSamples -= 1
     avgDepth = check0(sumDepth, numSamples)
@@ -88,7 +89,10 @@ def descramble_avgYield(project_id, project_dict, data, numSamples):
     general_multiqc = data['report_saved_raw_data']['multiqc_general_stats']
     for sample in project_dict[project_id]:
         if sample in general_multiqc.keys():
-            sumYield += general_multiqc[sample]["FastP_mqc-generalstats-fastp-yield"]
+            if general_multiqc[sample].get("FastP_mqc-generalstats-fastp-yield") != None:
+                sumYield += general_multiqc[sample].get("FastP_mqc-generalstats-fastp-yield")
+            else:
+                numSamples -= 1
         else:
             numSamples -= 1
     avgYield = check0(sumYield, numSamples)
@@ -99,7 +103,10 @@ def descramble_avgQ30(project_id, project_dict, data, numSamples):
     general_multiqc = data['report_saved_raw_data']['multiqc_general_stats']
     for sample in project_dict[project_id]:
         if sample in general_multiqc.keys():
-            sumQ30 += general_multiqc[sample]["FastP_mqc-generalstats-fastp-q30_rate"]
+            if general_multiqc[sample].get("FastP_mqc-generalstats-fastp-q30_rate") != None:
+                sumQ30 += general_multiqc[sample].get("FastP_mqc-generalstats-fastp-q30_rate")
+            else:
+                numSamples -= 1
         else:
             numSamples -= 1
     avgQ30 = check0(sumQ30, numSamples)
@@ -110,7 +117,9 @@ def descramble_avgDup(project_id, project_dict, data, numSamples):
     general_multiqc = data['report_saved_raw_data']['multiqc_general_stats']
     for sample in project_dict[project_id]:
         if sample in general_multiqc.keys():
-            sumDup += general_multiqc[sample]["FastP_mqc-generalstats-fastp-Duplication"]
+            if general_multiqc[sample].get("FastP_mqc-generalstats-fastp-Duplication") != None:
+                sumDup += general_multiqc[sample].get("FastP_mqc-generalstats-fastp-Duplication")
+            else: numSamples -= 1
         else:
             numSamples -= 1
     avgDup = check0(sumDup, numSamples)
@@ -121,7 +130,10 @@ def descramble_avgVCFDepth(project_id, project_dict, data, numSamples):
     vcf_stats = data['report_general_stats_data'][5]
     for sample in project_dict[project_id]:
         if sample in vcf_stats.keys():
-            sumVCFDepth += vcf_stats[sample]["AVG_DP"]
+            if vcf_stats[sample].get("AVG_DP") != None:
+                sumVCFDepth += vcf_stats[sample].get("AVG_DP")
+            else:
+                numSamples -= 1
         else:
             numSamples -= 1
     avgVCFDepth = check0(sumVCFDepth, numSamples)
@@ -133,7 +145,10 @@ def descramble_sumBases(project_id, project_dict, data):
     try:
         for sample in project_dict[project_id]:
             if sample in report_stats.keys():
-                sumBases += report_stats[sample]["TotalNbCoveredBases"]
+                if report_stats[sample].get("TotalNbCoveredBases") != None:
+                    sumBases += report_stats[sample].get("TotalNbCoveredBases")
+                else:
+                    pass
             else:
                 pass
     except Exception as coyote:
