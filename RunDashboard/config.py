@@ -15,28 +15,18 @@ def config(filename, section):
     
     return d
 
-# def dbConfig(filename='/app/database.ini', section="postgresql"):
-#     parser = ConfigParser()
-#     parser.read(filename)
-
-#     db = {}
-#     if parser.has_section(section):
-#         params = parser.items(section)
-#         for param in params:
-#             db[param[0]] = param[1]
-#     else:
-#         raise Exception('Section {0} not found in the {1} file'.format(section, filename))
-    
-#     return db
+# general database settings
 def dbConfig(filename='RunDashboard/database.ini', section="postgresql"):
     db = config(filename, section)
     return db
 
+# novaseq json parsing settings
 def novaseqConfig(filename='RunDashboard/config.ini', section="novaseq"):
     jsonConfig = config(filename, section)
     return jsonConfig
 
-def t7Config(filename='config.ini', section="dnbseqt7"):
-    pass
+def t7Config(filename='RunDashboard/config.ini', section="dnbseqt7"):
+    jsonConfig = config(filename, section)
+    return jsonConfig
 
 # add more instruments as required
