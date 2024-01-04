@@ -1,6 +1,6 @@
 """ import psycopg2 """
 from datetime import datetime
-from config import dbConfig
+from config import dbConfig, novaseqConfig, t7Config
 
 #============================== Table of contents ======================================
 # Database connection settings
@@ -61,6 +61,15 @@ def descramble_metrics(data, project_id, project_dict):
 
 # =============================== Metric calculations ==================================
 
+# changes settings according to sequencer type
+def configSeq(seqtype):
+    match seqtype:
+        case "novaseq":
+            configSeq = novaseqConfig()
+        case "dnbseqt7":
+            configSeq = t7Config()
+    return configSeq
+
 # prevents division by 0
 def check0(sumMetric, numSamples):
     if numSamples >0:
@@ -71,6 +80,7 @@ def check0(sumMetric, numSamples):
 
 # calculates average depth
 def descramble_avgDepth(project_id, project_dict, data, numSamples):
+    depth = novaseqConfig() # will change once I got the if/else assay type going
     sumDepth = 0
     #general_multiqc = data['report_saved_raw_data']['multiqc_general_stats']
     for sample in project_dict[project_id]:
