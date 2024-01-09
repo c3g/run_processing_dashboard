@@ -1,6 +1,7 @@
 import psycopg2 
 from datetime import datetime
-from config import config
+from config import dbConfig, novaseqConfig, t7Config
+import ast
 
 #============================== Table of contents ======================================
 # Database connection settings
@@ -40,26 +41,35 @@ def descramble_projects(data):
     return project_dict
 
 # parses data for project_entry table
-def entryDescrambler(data, project_id, project_dict, run_id):
-    (avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth) = descramble_metrics(data, project_id, project_dict)
+def entryDescrambler(data, project_id, project_dict, run_id, configSeq):
+    (avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth) = descramble_metrics(data, project_id, project_dict, configSeq)
     entry_id = project_id + run_id
     entryData = [entry_id, project_id, run_id, avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth]
     return entryData
 
 # extracts metrics per project id
-def descramble_metrics(data, project_id, project_dict):
+def descramble_metrics(data, project_id, project_dict, configSeq):
     numSamples = len(project_dict[project_id])
-    sumBases = descramble_sumBases(project_id, project_dict, data)
-    avgDepth = descramble_avgDepth(project_id, project_dict, data, numSamples)
-    avgYield = descramble_avgYield(project_id, project_dict, data, numSamples)
-    avgQ30 = descramble_avgQ30(project_id, project_dict, data, numSamples)
-    avgDup = descramble_avgDup(project_id, project_dict, data, numSamples)
-    avgVCFDepth = descramble_avgVCFDepth(project_id, project_dict, data, numSamples)
+    sumBases = descramble_sumBases(project_id, project_dict, data, configSeq)
+    avgDepth = descramble_avgDepth(project_id, project_dict, data, numSamples, configSeq)
+    avgYield = descramble_avgYield(project_id, project_dict, data, numSamples, configSeq)
+    avgQ30 = descramble_avgQ30(project_id, project_dict, data, numSamples, configSeq)
+    avgDup = descramble_avgDup(project_id, project_dict, data, numSamples, configSeq)
+    avgVCFDepth = descramble_avgVCFDepth(project_id, project_dict, data, numSamples, configSeq)
 
     return [avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth]
 
 
 # =============================== Metric calculations ==================================
+
+# changes settings according to sequencer type
+def configSeq(seqtype):
+    match seqtype:
+        case "novaseq":
+            configSeq = novaseqConfig()
+        case "dnbseqt7":
+            configSeq = t7Config()
+    return configSeq
 
 # prevents division by 0
 def check0(sumMetric, numSamples):
@@ -70,13 +80,13 @@ def check0(sumMetric, numSamples):
     return avgMetric
 
 # calculates average depth
-def descramble_avgDepth(project_id, project_dict, data, numSamples):
+def descramble_avgDepth(project_id, project_dict, data, numSamples, configSeq):
+    depth = eval("data" + configSeq["depth"]) # eval used to interpret strings, since configseq is a string
     sumDepth = 0
-    general_multiqc = data['report_saved_raw_data']['multiqc_general_stats']
     for sample in project_dict[project_id]:
-        if sample in general_multiqc.keys():
-            if general_multiqc[sample].get("Alignment Metrics_mqc-generalstats-alignment_metrics-MeanCoverage") != None:
-                sumDepth += general_multiqc[sample].get("Alignment Metrics_mqc-generalstats-alignment_metrics-MeanCoverage")
+        if sample in depth.keys():
+            if depth[sample].get("Alignment Metrics_mqc-generalstats-alignment_metrics-MeanCoverage") != None:
+                sumDepth += depth[sample].get("Alignment Metrics_mqc-generalstats-alignment_metrics-MeanCoverage")
             else:
                 numSamples -= 1
         else:
@@ -84,13 +94,13 @@ def descramble_avgDepth(project_id, project_dict, data, numSamples):
     avgDepth = check0(sumDepth, numSamples)
     return avgDepth
 
-def descramble_avgYield(project_id, project_dict, data, numSamples):
+def descramble_avgYield(project_id, project_dict, data, numSamples, configSeq):
+    yield1 = eval("data" + configSeq["depth"])
     sumYield = 0
-    general_multiqc = data['report_saved_raw_data']['multiqc_general_stats']
     for sample in project_dict[project_id]:
-        if sample in general_multiqc.keys():
-            if general_multiqc[sample].get("FastP_mqc-generalstats-fastp-yield") != None:
-                sumYield += general_multiqc[sample].get("FastP_mqc-generalstats-fastp-yield")
+        if sample in yield1.keys():
+            if yield1[sample].get("FastP_mqc-generalstats-fastp-yield") != None:
+                sumYield += yield1[sample].get("FastP_mqc-generalstats-fastp-yield")
             else:
                 numSamples -= 1
         else:
@@ -98,13 +108,13 @@ def descramble_avgYield(project_id, project_dict, data, numSamples):
     avgYield = check0(sumYield, numSamples)
     return avgYield
 
-def descramble_avgQ30(project_id, project_dict, data, numSamples):
+def descramble_avgQ30(project_id, project_dict, data, numSamples, configSeq):
+    q30 = eval("data" + configSeq["q30"])
     sumQ30 = 0
-    general_multiqc = data['report_saved_raw_data']['multiqc_general_stats']
     for sample in project_dict[project_id]:
-        if sample in general_multiqc.keys():
-            if general_multiqc[sample].get("FastP_mqc-generalstats-fastp-q30_rate") != None:
-                sumQ30 += general_multiqc[sample].get("FastP_mqc-generalstats-fastp-q30_rate")
+        if sample in q30.keys():
+            if q30[sample].get("FastP_mqc-generalstats-fastp-q30_rate") != None:
+                sumQ30 += q30[sample].get("FastP_mqc-generalstats-fastp-q30_rate")
             else:
                 numSamples -= 1
         else:
@@ -112,26 +122,26 @@ def descramble_avgQ30(project_id, project_dict, data, numSamples):
     avgQ30 = check0(sumQ30, numSamples)
     return avgQ30
 
-def descramble_avgDup(project_id, project_dict, data, numSamples):
+def descramble_avgDup(project_id, project_dict, data, numSamples, configSeq):
+    dup = eval("data" + configSeq["dup"])
     sumDup = 0
-    general_multiqc = data['report_saved_raw_data']['multiqc_general_stats']
     for sample in project_dict[project_id]:
-        if sample in general_multiqc.keys():
-            if general_multiqc[sample].get("FastP_mqc-generalstats-fastp-Duplication") != None:
-                sumDup += general_multiqc[sample].get("FastP_mqc-generalstats-fastp-Duplication")
+        if sample in dup.keys():
+            if dup[sample].get("FastP_mqc-generalstats-fastp-Duplication") != None:
+                sumDup += dup[sample].get("FastP_mqc-generalstats-fastp-Duplication")
             else: numSamples -= 1
         else:
             numSamples -= 1
     avgDup = check0(sumDup, numSamples)
     return avgDup
 
-def descramble_avgVCFDepth(project_id, project_dict, data, numSamples):
+def descramble_avgVCFDepth(project_id, project_dict, data, numSamples, configSeq):
+    vcf = eval("data" + configSeq["vcf"])
     sumVCFDepth = 0
-    vcf_stats = data['report_general_stats_data'][5]
     for sample in project_dict[project_id]:
-        if sample in vcf_stats.keys():
-            if vcf_stats[sample].get("AVG_DP") != None:
-                sumVCFDepth += vcf_stats[sample].get("AVG_DP")
+        if sample in vcf.keys():
+            if vcf[sample].get("AVG_DP") != None:
+                sumVCFDepth += vcf[sample].get("AVG_DP")
             else:
                 numSamples -= 1
         else:
@@ -139,14 +149,14 @@ def descramble_avgVCFDepth(project_id, project_dict, data, numSamples):
     avgVCFDepth = check0(sumVCFDepth, numSamples)
     return avgVCFDepth
 
-def descramble_sumBases(project_id, project_dict, data):
+def descramble_sumBases(project_id, project_dict, data, configSeq):
+    bases = eval("data" + configSeq["bases"])
     sumBases = 0
-    report_stats = data['report_general_stats_data'][4]
     try:
         for sample in project_dict[project_id]:
-            if sample in report_stats.keys():
-                if report_stats[sample].get("TotalNbCoveredBases") != None:
-                    sumBases += report_stats[sample].get("TotalNbCoveredBases")
+            if sample in bases.keys():
+                if bases[sample].get("TotalNbCoveredBases") != None:
+                    sumBases += bases[sample].get("TotalNbCoveredBases")
                 else:
                     pass
             else:
@@ -207,7 +217,7 @@ def checkEntry(entryData):
 # creates tables if not there
 def init():
     try: 
-        params = config()
+        params = dbConfig()
         conn = psycopg2.connect(**params)
         conn.cursor().execute("CREATE TABLE IF NOT EXISTS runs ( \
                               run_id varchar(20), \
@@ -240,7 +250,7 @@ def init():
 def getRun(runData):
     try: 
         run_id = runData[0]
-        params = config()
+        params = dbConfig()
         conn = psycopg2.connect(**params)
         check = conn.cursor().execute("SELECT * FROM runs WHERE run_id = ?;", [run_id])
         results = check.fetchall()
@@ -253,7 +263,7 @@ def getRun(runData):
 def getEntry(entryData):
     try: 
         entry_id = entryData[0]
-        params = config()
+        params = dbConfig()
         conn = psycopg2.connect(**params)
         check = conn.cursor().execute("SELECT * FROM project_entry WHERE entry_id = ?;", [entry_id])
         results = check.fetchall()
@@ -265,7 +275,7 @@ def getEntry(entryData):
 # Adds run into database
 def addRun(runData):
     try: 
-        params = config()
+        params = dbConfig()
         conn = psycopg2.connect(**params) 
         conn.cursor().execute("INSERT INTO runs \
                              (run_id, instrument, flowcell, seqtype, seqdate) \
@@ -277,7 +287,7 @@ def addRun(runData):
 # Adds project entry into database
 def addEntry(entryData):
     try: 
-        params = config()
+        params = dbConfig()
         conn = psycopg2.connect(**params)
         conn.cursor().execute("INSERT INTO project_entry \
                              (entry_id, project_id, run_id, avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth,) \
@@ -291,7 +301,7 @@ def addEntry(entryData):
 def deleteRun(runData):
     run_id = runData[0]
     try:
-        params = config()
+        params = dbConfig()
         conn = psycopg2.connect(**params)
         conn.cursor().execute("DELETE FROM runs WHERE run_id=?", [run_id])
         conn.commit()
@@ -303,7 +313,7 @@ def deleteRun(runData):
 def deleteEntry(entryData):
     entry_id = entryData[0]
     try:
-        params = config()
+        params = dbConfig()
         conn = psycopg2.connect(**params)
         conn.cursor().execute("DELETE FROM project_entry WHERE entry_id=?", [entry_id])
         conn.commit()

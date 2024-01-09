@@ -20,9 +20,12 @@ def descrambler(road):
     #separates run data into projects
     project_dict = functions.descramble_projects(data)
 
+    #loads config for appropriate sequencer
+    configSeq = functions.configSeq(seqtype)
+
     # parses data for project_entry table
     for project_id in project_dict.keys():
-        entryData = functions.entryDescrambler(data, project_id, project_dict, run_id)
+        entryData = functions.entryDescrambler(data, project_id, project_dict, run_id, configSeq) # just added config to this list, will need to go into functions to integrate it
         functions.contextEntry(entryData)
         functions.checkEntry(entryData)
 
