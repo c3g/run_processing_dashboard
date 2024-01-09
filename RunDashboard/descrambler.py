@@ -25,7 +25,7 @@ def descrambler(road):
 
     # parses data for project_entry table
     for project_id in project_dict.keys():
-        entryData = functions.entryDescrambler(data, project_id, project_dict, run_id, configSeq) # just added config to this list, will need to go into functions to integrate it
+        entryData = functions.entryDescrambler(data, project_id, project_dict, run_id, configSeq)
         functions.contextEntry(entryData)
         functions.checkEntry(entryData)
 

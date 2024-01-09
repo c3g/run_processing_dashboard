@@ -29,6 +29,4 @@ def t7Config(filename='RunDashboard/config.ini', section="dnbseqt7"):
     jsonConfig = config(filename, section)
     return jsonConfig
 
-# add more instruments as required
-
-print(novaseqConfig()['depth'])
+# add more sequencers as required
