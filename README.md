@@ -41,7 +41,44 @@ Run identifier. A run could contain multiple project IDs. Run ID is extracted fr
 
 ## Possible issues
 ### Database connection
-### Parsing
+### New sequencer or json parsing issues
+Each time a new sequencer gets added, config.ini, config.py, and functions.py need to be updated.
+
+For config.ini, simply add:
+
+```
+[new_sequencer]
+depth=['path']['in_json']
+yield1=['path']['in_json']
+q30=['path']['in_json']
+dup=['path']['in_json']
+vcf=['path']['in_json']
+bases=['path']['in_json']
+```
+
+For config.py, add the following function:
+```
+def new_sequencerConfig(filename='RunDashboard/config.ini', section="new_sequencer"):
+    jsonConfig = config(filename, section)
+    return jsonConfig
+```
+
+For functions.py, find the function configSeq(). Modify to include:
+
+```
+def configSeq(seqtype):
+    match seqtype:
+        case "novaseq":
+            configSeq = novaseqConfig()
+        case "dnbseqt7":
+            configSeq = t7Config()
+        case "new_sequencer":
+            configSeq = new_sequencerConfig()
+    return configSeq
+```
+
+Currently config.ini has novaseq and dnbseqt7 added. If the json issued from multiqc ever changes the paths to the metrics used, then the config file paths will need to be changed in config.ini.
+
 ### Dashboard
 
 ## Libraries
