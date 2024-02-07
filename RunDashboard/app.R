@@ -21,8 +21,10 @@ con <- DBI::dbConnect(RPostgres::Postgres(),
                       password = dbconfig$password,
                       port = dbconfig$port)
 alldf <- DBI::dbGetQuery(con, 'SELECT * FROM runs NATURAL JOIN project_entry')
-alldf$seqDate <- as.Date(alldf$seqDate)
+alldf$seqdate <- as.Date(alldf$seqdate)
 dbDisconnect(con)
+
+print(alldf)
 
 # UI ---------------------------------------------------------------------------
 
@@ -110,13 +112,13 @@ ui <- fluidPage(
         selectInput(
           inputId = "y",
           label = "Choose metric",
-          choices = c("Number of samples" = "numSamples", 
-                      "Number of bases" = "sumBases", 
-                      "Average depth" = "avgDepth", 
-                      "Average yield" = "avgYield", 
-                      "Average duplication rate" = "avgDup", 
-                      "Average Q30" = "avgQ30",
-                      "Average VCF Depth" = "avgVCFDepth")),
+          choices = c("Number of samples" = "numsamples", 
+                      "Number of bases" = "sumbases", 
+                      "Average depth" = "avgdepth", 
+                      "Average yield" = "avgyield", 
+                      "Average duplication rate" = "avgdup", 
+                      "Average Q30" = "avgq30",
+                      "Average VCF Depth" = "avgvcfdepth")),
         
         checkboxInput(
           inputId = "zero",
@@ -149,7 +151,7 @@ server <- function(input, output) {
   
   #---- date selection
   runsdf <- eventReactive(input$submit, {
-    alldf %>% filter(between(seqDate, input$dates[1], input$dates[2]))
+    alldf %>% filter(between(seqdate, input$dates[1], input$dates[2]))
   })
   
   # Plot -----------------------------------------------------------------------
@@ -159,8 +161,8 @@ server <- function(input, output) {
       need(nrow(runsdf()) > 0 , "No data for period selected. Please select another date range then click 'Submit dates'")
     )
     runsdf() %>%
-      select(seqDate, input$y) %>%
-      rename(x_date = seqDate,
+      select(seqdate, input$y) %>%
+      rename(x_date = seqdate,
              y_metric = input$y)
   })  
   
@@ -181,13 +183,13 @@ server <- function(input, output) {
     
     # switches the y label depending on metric selected
     y_label <- switch (input$y,
-                       numSamples = "Number of samples sequenced",
-                       sumBases = "Number of bases sequenced in millions of bases",
-                       avgDepth = "Average sequencing depth", 
-                       avgYield = "Average yield",
-                       avgDup = "Average duplication rate",
-                       avgQ30 = "Average q30 score",
-                       avgVCFDepth = "Average depth at sites in VCF file"
+                       numsamples = "Number of samples sequenced",
+                       sumbases = "Number of bases sequenced in millions of bases",
+                       avgdepth = "Average sequencing depth", 
+                       avgyield = "Average yield",
+                       avgdup = "Average duplication rate",
+                       avgq30 = "Average q30 score",
+                       avgvcfdepth = "Average depth at sites in VCF file"
     )
     
     #shows data when hovered
@@ -219,13 +221,13 @@ server <- function(input, output) {
   summaryTable <- reactive({
     projects <- n_distinct(runsdf()$project_id)
     runs <- n_distinct(runsdf()$run)
-    samples <- sum(runsdf()$numSamples, na.rm = T)
-    depth <- mean(runsdf()$avgDepth, na.rm = T)
-    yield <- mean(runsdf()$avgYield, na.rm = T)
-    q30 <- mean(runsdf()$avgQ30, na.rm = T)
-    bases <- format(sum(runsdf()$sumBases, na.rm = T)/1000000, 2)
-    dupRate <- mean(runsdf()$avgDup, na.rm = T)
-    VCFDepth <- mean(runsdf()$avgVCFDepth, na.rm = T)
+    samples <- sum(runsdf()$numsamples, na.rm = T)
+    depth <- mean(runsdf()$avgdepth, na.rm = T)
+    yield <- mean(runsdf()$avgyield, na.rm = T)
+    q30 <- mean(runsdf()$avgq30, na.rm = T)
+    bases <- format(sum(runsdf()$sumbases, na.rm = T)/1000000, 2)
+    dupRate <- mean(runsdf()$avgdup, na.rm = T)
+    VCFDepth <- mean(runsdf()$avgvcfdepth, na.rm = T)
     
     summaryTable <- data.frame(projects, runs, samples, bases, depth, yield, q30, dupRate, VCFDepth) 
     newCols <- c("Number of projects", "Number of runs", "Total samples",
@@ -244,13 +246,13 @@ server <- function(input, output) {
     projectTable <- runsdf() %>% group_by(project_id) %>% 
       summarise(
         runs = n_distinct(run),
-        samples = sum(numSamples, na.rm = T),
-        bases = format(sum(sumBases, na.rm = T)/1000000, 2),
-        depth = mean(avgDepth, na.rm = T),
-        yield = mean(avgYield, na.rm = T),
-        q30 = mean(avgQ30, na.rm = T),
-        dupRate = mean(avgDup, na.rm = T),
-        VCFDepth = mean(avgVCFDepth, na.rm = T)
+        samples = sum(numsamples, na.rm = T),
+        bases = format(sum(sumbases, na.rm = T)/1000000, 2),
+        depth = mean(avgdepth, na.rm = T),
+        yield = mean(avgyield, na.rm = T),
+        q30 = mean(avgq30, na.rm = T),
+        dupRate = mean(avgdup, na.rm = T),
+        VCFDepth = mean(avgvcfdepth, na.rm = T)
       )
     
     newCols <- c("Project ID", "Number of runs", "Total samples",
@@ -270,13 +272,13 @@ server <- function(input, output) {
     instrumentTable <- runsdf() %>% group_by(instrument) %>% 
       summarise(
         runs = n_distinct(run),
-        samples = sum(numSamples, na.rm = T),
-        bases = format(sum(sumBases, na.rm = T)/1000000, 2),
-        depth = mean(avgDepth, na.rm = T),
-        yield = mean(avgYield, na.rm = T),
-        q30 = mean(avgQ30, na.rm = T),
-        dupRate = mean(avgDup, na.rm = T),
-        VCFDepth = mean(avgVCFDepth, na.rm = T)
+        samples = sum(numsamples, na.rm = T),
+        bases = format(sum(sumbases, na.rm = T)/1000000, 2),
+        depth = mean(avgdepth, na.rm = T),
+        yield = mean(avgyield, na.rm = T),
+        q30 = mean(avgq30, na.rm = T),
+        dupRate = mean(avgdup, na.rm = T),
+        VCFDepth = mean(avgvcfdepth, na.rm = T)
       )
     
     newCols <- c("Instrument ID", "Number of runs", "Total samples",
@@ -296,13 +298,13 @@ server <- function(input, output) {
     assayTable <- runsdf() %>% group_by(seqtype) %>% 
       summarise(
         runs = n_distinct(run),
-        samples = sum(numSamples, na.rm = T),
-        bases = format(sum(sumBases, na.rm = T)/1000000, 2),
-        depth = mean(avgDepth, na.rm = T),
-        yield = mean(avgYield, na.rm = T),
-        q30 = mean(avgQ30, na.rm = T),
-        dupRate = mean(avgDup, na.rm = T),
-        VCFDepth = mean(avgVCFDepth, na.rm = T)
+        samples = sum(numsamples, na.rm = T),
+        bases = format(sum(sumbases, na.rm = T)/1000000, 2),
+        depth = mean(avgdepth, na.rm = T),
+        yield = mean(avgyield, na.rm = T),
+        q30 = mean(avgq30, na.rm = T),
+        dupRate = mean(avgdup, na.rm = T),
+        VCFDepth = mean(avgvcfdepth, na.rm = T)
       )
     
     newCols <- c("Sequencing type", "Number of runs", "Total samples",
