@@ -24,7 +24,7 @@ alldf <- DBI::dbGetQuery(con, 'SELECT * FROM runs NATURAL JOIN project_entry')
 alldf$seqdate <- as.Date(alldf$seqdate)
 dbDisconnect(con)
 
-print(alldf)
+(.packages())
 
 # UI ---------------------------------------------------------------------------
 
