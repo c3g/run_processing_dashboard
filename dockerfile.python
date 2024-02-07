@@ -1,7 +1,7 @@
 FROM python:3.9
 LABEL maintainer="USER huang.jie_ying@computationalgenomics.ca"
 
-WORKDIR /app/
+WORKDIR /RunDashboard/
 
 RUN apt-get update && apt-get install -y \
     cron \
@@ -17,20 +17,20 @@ RUN sudo pip install \
     configparser
 
 # copy files to container
-COPY RunDashboard/config.py /app/config.py
-COPY RunDashboard/descrambler.py /app/descrambler.py
-COPY RunDashboard/functions.py /app/functions.py
-COPY RunDashboard/database.ini /app/database.ini
-COPY RunDashboard/cronjob.sh /app/cronjob.sh
+COPY RunDashboard/config.py /RunDashboard/config.py
+COPY RunDashboard/descrambler.py /RunDashboard/descrambler.py
+COPY RunDashboard/functions.py /RunDashboard/functions.py
+COPY RunDashboard/database.ini /RunDashboard/database.ini
+COPY RunDashboard/cronjob.sh /RunDashboard/cronjob.sh
 
 # gives permissions to script
-RUN chmod 775 /app/cronjob.sh
+RUN chmod 775 /RunDashboard/cronjob.sh
 # converts script from windows format to unix
-RUN dos2unix /app/cronjob.sh
+RUN dos2unix /RunDashboard/cronjob.sh
 
 # adds cronjob to crontab
-RUN echo "*/10 * * * * sudo bash /app/cronjob.sh >> /app/cronjob.log 2>&1" | crontab -
+RUN echo "*/10 * * * * sudo bash /RunDashboard/cronjob.sh >> /RunDashboard/cronjob.log 2>&1" | crontab -
 
-RUN mkdir -p /app/data
+RUN mkdir -p /RunDashboard/data
 
 CMD ["cron", "-f"]
