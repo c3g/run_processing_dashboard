@@ -29,14 +29,14 @@ def descrambler(road):
         functions.contextEntry(entryData)
         functions.checkEntry(entryData)
 
-# command line input
-if __name__ == "__main__":
-    try:
-        descrambler(sys.argv[1])
-    except Exception as e:
-        print(e)
-        print("arguments provided: ", sys.argv)
+# # command line input
+# if __name__ == "__main__":
+#     try:
+#         descrambler(sys.argv[1])
+#     except Exception as e:
+#         print(e)
+#         print("arguments provided: ", sys.argv)
 
 # user input
-# road = input("input path of json file: ")
-# descrambler(road)
+road = input("input path of json file: ")
+descrambler(road)

@@ -1,4 +1,5 @@
 import psycopg2 
+from psycopg2 import ProgrammingError
 from datetime import datetime
 from config import dbConfig, novaseqConfig, t7Config
 import ast
@@ -208,7 +209,7 @@ def checkEntry(entryData):
             newResults = getEntry(entryData)
             print("", newResults)
         else:
-            print("\nThe run will be added to the database")
+            print("\nThe entry will be added to the database")
             addEntry(entryData)
     except psycopg2.Error as coyote:
         print (coyote)
@@ -243,6 +244,8 @@ def init():
                               );")
         conn.commit()
         conn.close()
+    except ProgrammingError as prog_err:
+        print("Programming error:", prog_err)
     except psycopg2.Error as coyote:
         print (coyote)    
 
@@ -252,12 +255,15 @@ def getRun(runData):
         run_id = runData[0]
         params = dbConfig()
         conn = psycopg2.connect(**params)
-        check = conn.cursor().execute("SELECT * FROM runs WHERE run_id = ?;", [run_id])
-        results = check.fetchall()
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM runs WHERE run_id = %s;", (run_id,))
+        results = cursor.fetchall()
         conn.close()
         return results
+    except ProgrammingError as prog_err:
+        print("Programming error:", prog_err)
     except psycopg2.Error as coyote:
-        print (coyote)    
+        print("Error:", coyote)  
 
 # Gets entry info from database
 def getEntry(entryData):
@@ -265,8 +271,9 @@ def getEntry(entryData):
         entry_id = entryData[0]
         params = dbConfig()
         conn = psycopg2.connect(**params)
-        check = conn.cursor().execute("SELECT * FROM project_entry WHERE entry_id = ?;", [entry_id])
-        results = check.fetchall()
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM project_entry WHERE entry_id = %s;", [entry_id])
+        results = cursor.fetchall()
         conn.close()
         return results
     except psycopg2.Error as coyote:
@@ -279,7 +286,7 @@ def addRun(runData):
         conn = psycopg2.connect(**params) 
         conn.cursor().execute("INSERT INTO runs \
                              (run_id, instrument, flowcell, seqtype, seqdate) \
-                             values (?, ?, ?, ?, ?)", runData)
+                             values (%s, %s, %s, %s, %s)", runData)
         conn.commit()
         conn.close()
     except psycopg2.Error as coyote:
@@ -290,8 +297,8 @@ def addEntry(entryData):
         params = dbConfig()
         conn = psycopg2.connect(**params)
         conn.cursor().execute("INSERT INTO project_entry \
-                             (entry_id, project_id, run_id, avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth,) \
-                             values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", entryData)
+                             (entry_id, project_id, run_id, avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth) \
+                             values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", entryData)
         conn.commit()
         conn.close()
     except psycopg2.Error as coyote:
@@ -303,7 +310,7 @@ def deleteRun(runData):
     try:
         params = dbConfig()
         conn = psycopg2.connect(**params)
-        conn.cursor().execute("DELETE FROM runs WHERE run_id=?", [run_id])
+        conn.cursor().execute("DELETE FROM runs WHERE run_id=%s", [run_id])
         conn.commit()
         conn.close()
     except psycopg2.Error as coyote:
@@ -315,7 +322,7 @@ def deleteEntry(entryData):
     try:
         params = dbConfig()
         conn = psycopg2.connect(**params)
-        conn.cursor().execute("DELETE FROM project_entry WHERE entry_id=?", [entry_id])
+        conn.cursor().execute("DELETE FROM project_entry WHERE entry_id=%s", [entry_id])
         conn.commit()
         conn.close()
     except psycopg2.Error as coyote:
