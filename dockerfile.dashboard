@@ -10,9 +10,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libssl-dev \
     libssh2-1-dev \
     libxml2-dev \
-    libpq5 
-RUN R -e "install.packages(c('shiny','shinythemes','ggplot','DBI','dplyr','DT','RPostgres', 'ini', 'htmltools', 'htmlwidgets', 'yaml', 'crosstalk', 'httpuv'))"
-RUN R -e "install.packages('highcharter', repos='http://cran.rstudio.com/', dependencies = TRUE)"
+    libpq5 \
+    # gets highcharter to work
+    libglpk-dev 
+
+RUN R -e "install.packages(c('shiny','shinythemes','ggplot','DBI','dplyr','DT','RPostgres', 'ini', 'highcharter'))"
 
 WORKDIR /home/app/
 
