@@ -1,7 +1,7 @@
 import psycopg2 
 from psycopg2 import ProgrammingError
 from datetime import datetime
-from config import dbConfig, novaseqConfig, t7Config
+from RunDashboard.core.config import dbConfig, novaseqConfig, t7Config
 import ast
 
 #============================== Table of contents ======================================
