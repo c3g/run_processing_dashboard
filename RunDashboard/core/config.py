@@ -29,4 +29,7 @@ def t7Config(filename='RunDashboard/config.ini', section="dnbseqt7"):
     jsonConfig = config(filename, section)
     return jsonConfig
 
+def instrumentConfig(filename, section):
+    jsonConfig = config(filename, section)
+    return jsonConfig
 # add more sequencers as required

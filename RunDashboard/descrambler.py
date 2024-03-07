@@ -1,8 +1,12 @@
 import functions
 import sys
 import json
+from .core.argparseDescrambler import argparseDescrambler
 
 def descrambler(road):
+    # stores parsed CLI arguments
+    args = argparseDescrambler()
+
     # creating tables in database if not already created
     functions.init()
 
@@ -21,7 +25,7 @@ def descrambler(road):
     project_dict = functions.descramble_projects(data)
 
     #loads config for appropriate sequencer
-    configSeq = functions.configSeq(seqtype)
+    configSeq = functions.configSeq(args.config, seqtype)
 
     # parses data for project_entry table
     for project_id in project_dict.keys():

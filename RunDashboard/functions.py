@@ -1,7 +1,7 @@
 import psycopg2 
 from psycopg2 import ProgrammingError
 from datetime import datetime
-from RunDashboard.core.config import dbConfig, novaseqConfig, t7Config
+from RunDashboard.core.config import dbConfig, novaseqConfig, t7Config, instrumentConfig
 import ast
 
 #============================== Table of contents ======================================
@@ -64,12 +64,15 @@ def descramble_metrics(data, project_id, project_dict, configSeq):
 # =============================== Metric calculations ==================================
 
 # changes settings according to sequencer type
-def configSeq(seqtype):
-    match seqtype:
-        case "novaseq":
-            configSeq = novaseqConfig()
-        case "dnbseqt7":
-            configSeq = t7Config()
+# def configSeq(seqtype):
+#     match seqtype:
+#         case "novaseq":
+#             configSeq = novaseqConfig()
+#         case "dnbseqt7":
+#             configSeq = t7Config()
+#     return configSeq
+def configSeq(configFiles, seqtype):
+    configSeq = instrumentConfig(configFiles, seqtype)
     return configSeq
 
 # prevents division by 0
