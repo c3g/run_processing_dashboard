@@ -1,7 +1,7 @@
 import psycopg2 
 from psycopg2 import ProgrammingError
 from datetime import datetime
-from RunDashboard.core.config import dbConfig, novaseqConfig, t7Config, instrumentConfig
+from config import dbConfig, novaseqConfig, t7Config, instrumentConfig
 import ast
 
 #============================== Table of contents ======================================
@@ -186,14 +186,14 @@ def contextEntry(entryData):
           "\n Number of samples: ", entryData[7], "\n Total number of bases sampled: ", entryData[8], "\n Average sequencing depth at sites in VCF file:", entryData[9])
 
 # Checks if a run is already in database and triggers actions
-def checkRun(runData):
+def checkRun(runData, dbconfig):
     try:
-        results = getRun(runData)
+        results = getRun(runData, dbconfig)
         if len(results) > 0:
             print("\nA run in the database already has this run ID. Current entry in database: \n", results, \
                   "\nEntry will be replaced with new data: ")
-            replaceRun(runData) 
-            newResults = getRun(runData)
+            replaceRun(runData, dbconfig) 
+            newResults = getRun(runData, dbconfig)
             print("", newResults)
         else:
             print("\nThe run will be added to the database")
@@ -202,13 +202,13 @@ def checkRun(runData):
         print (coyote)
 
 # Checks if an entry is already in database and triggers actions
-def checkEntry(entryData):
+def checkEntry(entryData, dbconfig):
     try:
-        results = getEntry(entryData)
+        results = getEntry(entryData, dbconfig)
         if len(results) > 0:
             print("\nAn entry in the database already has this run name. Current entry in database: \n", results, \
                   "\nEntry will be replaced with new data: ")
-            replaceEntry(entryData) 
+            replaceEntry(entryData, dbconfig) 
             newResults = getEntry(entryData)
             print("", newResults)
         else:
@@ -219,9 +219,9 @@ def checkEntry(entryData):
 
 # =============================== Database operations ==================================
 # creates tables if not there
-def init():
+def init(dbconfig):
     try: 
-        params = dbConfig()
+        params = dbConfig(dbconfig)
         conn = psycopg2.connect(**params)
         conn.cursor().execute("CREATE TABLE IF NOT EXISTS runs ( \
                               run_id varchar(20), \
@@ -253,10 +253,10 @@ def init():
         print (coyote)    
 
 # Gets run info from database
-def getRun(runData):
+def getRun(runData, dbconfig):
     try: 
         run_id = runData[0]
-        params = dbConfig()
+        params = dbConfig(dbconfig)
         conn = psycopg2.connect(**params)
         cursor = conn.cursor()
         cursor.execute("SELECT * FROM runs WHERE run_id = %s;", (run_id,))
@@ -269,10 +269,10 @@ def getRun(runData):
         print("Error:", coyote)  
 
 # Gets entry info from database
-def getEntry(entryData):
+def getEntry(entryData, dbconfig):
     try: 
         entry_id = entryData[0]
-        params = dbConfig()
+        params = dbConfig(dbconfig)
         conn = psycopg2.connect(**params)
         cursor = conn.cursor()
         cursor.execute("SELECT * FROM project_entry WHERE entry_id = %s;", [entry_id])
@@ -283,9 +283,9 @@ def getEntry(entryData):
         print (coyote)
 
 # Adds run into database
-def addRun(runData):
+def addRun(runData,dbconfig):
     try: 
-        params = dbConfig()
+        params = dbConfig(dbconfig)
         conn = psycopg2.connect(**params) 
         conn.cursor().execute("INSERT INTO runs \
                              (run_id, instrument, flowcell, seqtype, seqdate) \
@@ -295,9 +295,9 @@ def addRun(runData):
     except psycopg2.Error as coyote:
         print (coyote) 
 # Adds project entry into database
-def addEntry(entryData):
+def addEntry(entryData, dbconfig):
     try: 
-        params = dbConfig()
+        params = dbConfig(dbconfig)
         conn = psycopg2.connect(**params)
         conn.cursor().execute("INSERT INTO project_entry \
                              (entry_id, project_id, run_id, avgDepth, avgDup, avgQ30, avgYield, numSamples, sumBases, avgVCFDepth) \
@@ -308,10 +308,10 @@ def addEntry(entryData):
         print (coyote) 
 
 # Deletes run from database
-def deleteRun(runData):
+def deleteRun(runData, dbconfig):
     run_id = runData[0]
     try:
-        params = dbConfig()
+        params = dbConfig(dbconfig)
         conn = psycopg2.connect(**params)
         conn.cursor().execute("DELETE FROM runs WHERE run_id=%s", [run_id])
         conn.commit()
@@ -332,16 +332,16 @@ def deleteEntry(entryData):
         print (coyote)
 
 # Replaces something that's already in the database
-def replaceRun(runData):
+def replaceRun(runData, dbconfig):
     try:
-        deleteRun(runData)
-        addRun(runData)
+        deleteRun(runData, dbconfig)
+        addRun(runData, dbconfig)
     except psycopg2.Error as coyote:
         print (coyote)
 
-def replaceEntry(entryData):
+def replaceEntry(entryData, dbconfig):
     try:
         deleteEntry(entryData)
-        addEntry(entryData)
+        addEntry(entryData, dbconfig)
     except psycopg2.Error as coyote:
         print (coyote)

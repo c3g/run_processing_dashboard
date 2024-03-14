@@ -16,8 +16,8 @@ def config(argument, section):
     return d
 
 # general database settings
-def dbConfig(filename='RunDashboard/database.ini', section="postgresql"):
-    db = config(filename, section)
+def dbConfig(dbconfig, section="postgresql"):
+    db = config(dbconfig, section)
     return db
 
 # novaseq json parsing settings
