@@ -209,7 +209,7 @@ def checkEntry(entryData, dbconfig):
             print("\nAn entry in the database already has this run name. Current entry in database: \n", results, \
                   "\nEntry will be replaced with new data: ")
             replaceEntry(entryData, dbconfig) 
-            newResults = getEntry(entryData)
+            newResults = getEntry(entryData, dbconfig)
             print("", newResults)
         else:
             print("\nThe entry will be added to the database")
@@ -320,10 +320,10 @@ def deleteRun(runData, dbconfig):
         print (coyote)
 
 # Deletes project entry from database
-def deleteEntry(entryData):
+def deleteEntry(entryData, dbconfig):
     entry_id = entryData[0]
     try:
-        params = dbConfig()
+        params = dbConfig(dbconfig)
         conn = psycopg2.connect(**params)
         conn.cursor().execute("DELETE FROM project_entry WHERE entry_id=%s", [entry_id])
         conn.commit()
@@ -341,7 +341,7 @@ def replaceRun(runData, dbconfig):
 
 def replaceEntry(entryData, dbconfig):
     try:
-        deleteEntry(entryData)
+        deleteEntry(entryData, dbconfig)
         addEntry(entryData, dbconfig)
     except psycopg2.Error as coyote:
         print (coyote)
