@@ -192,7 +192,7 @@ def checkRun(runData, dbconfig):
         if len(results) > 0:
             print("\nA run in the database already has this run ID. Current entry in database: \n", results, \
                   "\nEntry will be replaced with new data: ")
-            replaceRun(runData, dbconfig) 
+            updateRun(runData, dbconfig) 
             newResults = getRun(runData, dbconfig)
             print("", newResults)
         else:
@@ -208,7 +208,7 @@ def checkEntry(entryData, dbconfig):
         if len(results) > 0:
             print("\nAn entry in the database already has this run name. Current entry in database: \n", results, \
                   "\nEntry will be replaced with new data: ")
-            replaceEntry(entryData, dbconfig) 
+            updateEntry(entryData, dbconfig) 
             newResults = getEntry(entryData, dbconfig)
             print("", newResults)
         else:
@@ -252,7 +252,6 @@ def init(dbconfig):
     except psycopg2.Error as coyote:
         print (coyote)    
 
-# Gets run info from database
 def getRun(runData, dbconfig):
     try: 
         run_id = runData[0]
@@ -268,7 +267,6 @@ def getRun(runData, dbconfig):
     except psycopg2.Error as coyote:
         print("Error:", coyote)  
 
-# Gets entry info from database
 def getEntry(entryData, dbconfig):
     try: 
         entry_id = entryData[0]
@@ -282,7 +280,6 @@ def getEntry(entryData, dbconfig):
     except psycopg2.Error as coyote:
         print (coyote)
 
-# Adds run into database
 def addRun(runData,dbconfig):
     try: 
         params = dbConfig(dbconfig)
@@ -294,7 +291,7 @@ def addRun(runData,dbconfig):
         conn.close()
     except psycopg2.Error as coyote:
         print (coyote) 
-# Adds project entry into database
+
 def addEntry(entryData, dbconfig):
     try: 
         params = dbConfig(dbconfig)
@@ -307,41 +304,25 @@ def addEntry(entryData, dbconfig):
     except psycopg2.Error as coyote:
         print (coyote) 
 
-# Deletes run from database
-def deleteRun(runData, dbconfig):
-    run_id = runData[0]
+def updateRun(runData, dbconfig):
     try:
         params = dbConfig(dbconfig)
         conn = psycopg2.connect(**params)
-        conn.cursor().execute("DELETE FROM runs WHERE run_id=%s", [run_id])
+        print("execute")
+        conn.cursor().execute("UPDATE runs SET instrument=%s, flowcell=%s, seqtype=%s, seqdate=%s WHERE run_id=%s", \
+                              [runData[1], runData[2], runData[3], runData[4], runData[0]])
         conn.commit()
         conn.close()
     except psycopg2.Error as coyote:
-        print (coyote)
+        print(coyote)
 
-# Deletes project entry from database
-def deleteEntry(entryData, dbconfig):
-    entry_id = entryData[0]
+def updateEntry(entryData, dbconfig):
     try:
         params = dbConfig(dbconfig)
         conn = psycopg2.connect(**params)
-        conn.cursor().execute("DELETE FROM project_entry WHERE entry_id=%s", [entry_id])
+        conn.cursor().execute("UPDATE project_entry SET project_id=%s, run_id=%s, avgDepth=%s, avgDup=%s, avgQ30=%s, avgYield=%s, numSamples=%s, sumBases=%s, avgVCFDepth=%s WHERE entry_id=%s", \
+                              [entryData[1], entryData[2], entryData[3], entryData[4], entryData[5], entryData[6], entryData[7], entryData[8], entryData[9], entryData[0]])
         conn.commit()
         conn.close()
     except psycopg2.Error as coyote:
-        print (coyote)
-
-# Replaces something that's already in the database
-def replaceRun(runData, dbconfig):
-    try:
-        deleteRun(runData, dbconfig)
-        addRun(runData, dbconfig)
-    except psycopg2.Error as coyote:
-        print (coyote)
-
-def replaceEntry(entryData, dbconfig):
-    try:
-        deleteEntry(entryData, dbconfig)
-        addEntry(entryData, dbconfig)
-    except psycopg2.Error as coyote:
-        print (coyote)
+        print(coyote)
