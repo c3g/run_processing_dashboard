@@ -20,16 +20,6 @@ def dbConfig(dbconfig, section="postgresql"):
     db = config(dbconfig, section)
     return db
 
-# novaseq json parsing settings
-def novaseqConfig(filename='RunDashboard/config.ini', section="novaseq"):
-    jsonConfig = config(filename, section)
-    return jsonConfig
-
-def t7Config(filename='RunDashboard/config.ini', section="dnbseqt7"):
-    jsonConfig = config(filename, section)
-    return jsonConfig
-
 def instrumentConfig(filename, section):
     jsonConfig = config(filename, section)
     return jsonConfig
-# add more sequencers as required

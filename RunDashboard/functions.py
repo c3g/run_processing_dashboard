@@ -1,7 +1,7 @@
 import psycopg2 
 from psycopg2 import ProgrammingError
 from datetime import datetime
-from config import dbConfig, novaseqConfig, t7Config, instrumentConfig
+from config import dbConfig, instrumentConfig
 import ast
 
 #============================== Table of contents ======================================
@@ -186,34 +186,39 @@ def contextEntry(entryData):
           "\n Number of samples: ", entryData[7], "\n Total number of bases sampled: ", entryData[8], "\n Average sequencing depth at sites in VCF file:", entryData[9])
 
 # Checks if a run is already in database and triggers actions
-def checkRun(runData, dbconfig):
+def checkRun(runData, dbconfig, verbose):
     try:
         results = getRun(runData, dbconfig)
         if len(results) > 0:
-            print("\nA run in the database already has this run ID. Current entry in database: \n", results, \
-                  "\nEntry will be replaced with new data: ")
             updateRun(runData, dbconfig) 
-            newResults = getRun(runData, dbconfig)
-            print("", newResults)
+            newResults = getRun(runData, dbconfig)            
+            if verbose:
+                print("\nA run in the database already has this run ID. Current entry in database: \n", results, \
+                      "\nEntry will be replaced with new data: ")
+                print("", newResults)
         else:
-            print("\nThe run will be added to the database")
-            addRun(runData)
+            addRun(runData)            
+            if verbose:
+                print("\nThe run will be added to the database")
     except psycopg2.Error as coyote:
         print (coyote)
 
 # Checks if an entry is already in database and triggers actions
-def checkEntry(entryData, dbconfig):
+def checkEntry(entryData, dbconfig, verbose):
     try:
         results = getEntry(entryData, dbconfig)
         if len(results) > 0:
-            print("\nAn entry in the database already has this run name. Current entry in database: \n", results, \
-                  "\nEntry will be replaced with new data: ")
-            updateEntry(entryData, dbconfig) 
-            newResults = getEntry(entryData, dbconfig)
-            print("", newResults)
+            updateEntry(entryData, dbconfig)               
+            newResults = getEntry(entryData, dbconfig)            
+            if verbose:
+                print("\nAn entry in the database already has this entry ID. Current entry in database: \n", results, \
+                      "\nEntry will be replaced with new data: ")
+                print("", newResults)
         else:
-            print("\nThe entry will be added to the database")
-            addEntry(entryData)
+            addEntry(entryData)            
+            if verbose: 
+                print("\nThe entry will be added to the database")
+
     except psycopg2.Error as coyote:
         print (coyote)
 
