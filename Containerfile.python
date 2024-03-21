@@ -1,5 +1,5 @@
 FROM python:3.11
-LABEL maintainer="USER huang.jie_ying@computationalgenomics.ca"
+LABEL maintainer="USER jieying.huang@gmail.com"
 
 WORKDIR /RunDashboard/
 
@@ -23,6 +23,10 @@ COPY RunDashboard/config.py /RunDashboard/config.py
 COPY RunDashboard/cronjob.sh /RunDashboard/cronjob.sh
 COPY RunDashboard/descrambler.py /RunDashboard/descrambler.py
 COPY RunDashboard/functions.py /RunDashboard/functions.py
+
+# mounts secret db config files
+RUN --mount=type=secret,id=database,target=/secret/path/to/config/database.ini \
+    cp /secret/path/to/config/database.ini /RunDashboard/database.ini
 
 # gives permissions to script
 RUN chmod 775 /RunDashboard/cronjob.sh
