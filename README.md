@@ -3,6 +3,7 @@ Aggregates summary metrics from Freezeman MultiQC reports and displays them in a
 
 ## Table of Contents
 - [Overview](#overview)
+- [Deployment](#deployment)
 - [Usage](#usage)
 - [Configuration](#configuration)
 
@@ -18,6 +19,28 @@ The run processing dashboard is divided into 2 parts:
 3. descrambler.py parses through the json file and compiles metrics needed. It then inserts the data into a PostGreSQL database, which is also located in the VM. If there is already an entry with the same run info, the metrics will get updated instead.
 4. In another container deployed from dockerfile.dashboard, app.R contains the interactive dashboard. It extracts data from the PostGreSQL database.
 5. Clients are able to access the interactive dashboard via https://dashrunr-c3g.dev-sd4h.ca.
+
+## Deployment
+Containerfile.R contains the dashboard
+
+Containerfile.python contains the data parsing script
+
+To deploy Containerfile.python and enable connection to the database, first access the repository. Then build the image :
+```
+podman build -f Containerfile.python
+```
+Create a secret for the database configurations:
+```
+podman secret create db RunDashboard/database.ini
+```
+Then run the container with the secret and set the environment variable that will be parsed:
+```
+podman run -d \
+    --name container_name \
+    --secret id=db\
+    --env RP_DASHBOARD_INI=/run/secrets/db \
+    image_name
+```
 
 ## Usage
 ### Dashboard
