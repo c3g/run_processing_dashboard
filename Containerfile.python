@@ -36,5 +36,6 @@ RUN mkdir -p /RunDashboard/data
 
 # test data, to be deleted later
 COPY testData/multiqc_data_3MCCDRX3.json /RunDashboard/data/multiqc_data_3MCCDRX3.json
+COPY testData/multiqc_data_3MCCDRX3.json /RunDashboard/multiqc_data_3MCCDRX3.json
 
 CMD ["cron", "-f"]
