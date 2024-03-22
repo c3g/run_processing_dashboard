@@ -24,10 +24,6 @@ COPY RunDashboard/cronjob.sh /RunDashboard/cronjob.sh
 COPY RunDashboard/descrambler.py /RunDashboard/descrambler.py
 COPY RunDashboard/functions.py /RunDashboard/functions.py
 
-# mounts secret db config files
-RUN --mount=type=secret,id=database,target=/secret/path/to/config/database.ini \
-    cp /secret/path/to/config/database.ini /RunDashboard/database.ini
-
 # gives permissions to script
 RUN chmod 775 /RunDashboard/cronjob.sh
 # converts script from windows format to unix
@@ -38,7 +34,7 @@ RUN echo "*/10 * * * * sudo bash /RunDashboard/cronjob.sh >> /RunDashboard/cronj
 
 RUN mkdir -p /RunDashboard/data
 
-# # test data, to be deleted later
-# COPY testData/multiqc_data_3MCCDRX3.json /RunDashboard/data/multiqc_data_3MCCDRX3.json
+# test data, to be deleted later
+COPY testData/multiqc_data_3MCCDRX3.json /RunDashboard/data/multiqc_data_3MCCDRX3.json
 
 CMD ["cron", "-f"]

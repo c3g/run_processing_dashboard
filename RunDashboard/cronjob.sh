@@ -11,5 +11,6 @@ if [ $(find /RunDashboard/data/*.json 2> /dev/null| wc -l) -gt 0 ]; then
         rm $file
     done
 else
-    exit
+    date +"%Y-%m-%d %T"
+    echo "No new data to descramble"
 fi
