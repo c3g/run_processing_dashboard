@@ -27,7 +27,7 @@ Containerfile.python contains the data parsing script
 
 To deploy Containerfile.python and enable connection to the database, first access the repository. Then build the image :
 ```
-podman build -f Containerfile.python
+podman build -f Containerfile.python -t image_name
 ```
 Create a secret for the database configurations:
 ```
