@@ -37,10 +37,16 @@ Then run the container with the secret and set the environment variable that wil
 ```
 podman run -d \
     --name container_name \
-    --secret id=db\
+    --secret db\
     --env RP_DASHBOARD_INI=/run/secrets/db \
     image_name
 ```
+### Accessing container
+Enter the command:
+```
+podman exec -it container_name /bin/bash
+```
+This will allow access to CLI inside the container
 
 ## Usage
 ### Dashboard
