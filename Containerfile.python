@@ -32,5 +32,4 @@ RUN chmod 775 /RunDashboard/cronjob.sh && \
 USER appuser
 
 # Specify the entrypoint and command
-ENTRYPOINT [ "./entrypoint.sh" ]
-CMD ["python3", "descrambler.py", "/RunDashboard/data/multiqc_data_3MCCDRX3.json", ">>", "descrambler.log", "2>&1"]
+ENTRYPOINT [ "/RunDashboard/cronjob.sh" ]
