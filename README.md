@@ -39,6 +39,7 @@ podman run -d \
     --name container_name \
     --secret db\
     --env RP_DASHBOARD_INI=/run/secrets/db \
+    --restart=always \
     image_name
 ```
 ### Accessing container
