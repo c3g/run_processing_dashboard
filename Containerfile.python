@@ -29,13 +29,17 @@ RUN chmod 775 /RunDashboard/cronjob.sh
 # converts script from windows format to unix
 RUN dos2unix /RunDashboard/cronjob.sh
 
-# adds cronjob to crontab
-# RUN echo "*/10 * * * * sudo bash /RunDashboard/cronjob.sh >> /RunDashboard/cronjob.log 2>&1" | crontab -
-
 RUN mkdir -p /RunDashboard/data
 
 # test data, to be deleted later
+
 COPY testData/multiqc_data_3MCCDRX3.json /RunDashboard/data/multiqc_data_3MCCDRX3.json
 COPY testData/multiqc_data_3MCCDRX3.json /RunDashboard/multiqc_data_3MCCDRX3.json
 
+# adds cronjob to crontab
+# RUN echo "*/10 * * * * sudo bash /RunDashboard/cronjob.sh >> /RunDashboard/cronjob.log 2>&1" | crontab -
+
+USER appuser
+
+ENTRYPOINT [ "./entrypoint.sh" ]
 CMD ["sudo", "bash", "/RunDashboard/cronjob.sh >> cronjob.log 2>&1"]
