@@ -22,14 +22,17 @@ COPY RunDashboard/cronjob.sh /RunDashboard/cronjob.sh
 COPY RunDashboard/descrambler.py /RunDashboard/descrambler.py
 COPY RunDashboard/functions.py /RunDashboard/functions.py
 COPY testData/multiqc_data_3MCCDRX3.json /RunDashboard/data/multiqc_data_3MCCDRX3.json
+COPY entrypoint.sh /entrypoint.sh
 
 # Set permissions and convert script format
 RUN chmod 775 /RunDashboard/cronjob.sh && \
     dos2unix /RunDashboard/cronjob.sh && \
     mkdir -p /RunDashboard/data
+    
+RUN chmod +x /RunDashboard/cronjob.sh /entrypoint.sh
 
 # Switch back to appuser
 USER appuser
-
+WORKDIR /home/appuser/
 # Specify the entrypoint and command
-ENTRYPOINT [ "/RunDashboard/cronjob.sh" ]
+ENTRYPOINT [ "/entrypoint.sh" ]
