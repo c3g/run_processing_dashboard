@@ -27,7 +27,9 @@ COPY entrypoint.sh /entrypoint.sh
 # Permissions, convert format to unix, make data folder
 RUN chmod 775 /home/appuser/RunDashboard/cronjob.sh && \
     dos2unix /home/appuser/RunDashboard/cronjob.sh && \
-    mkdir -p /home/appuser/RunDashboard/data /home/appuser/logs/
+    mkdir -p /home/appuser/RunDashboard/data /home/appuser/logs/ && \
+    touch /home/appuser/logs/cronjob.log
+
     
 RUN chmod +x /home/appuser/RunDashboard/cronjob.sh /entrypoint.sh
 
