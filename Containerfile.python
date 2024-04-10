@@ -33,6 +33,9 @@ RUN chmod 775 /home/appuser/RunDashboard/cronjob.sh && \
     
 RUN chmod +x /home/appuser/RunDashboard/cronjob.sh /entrypoint.sh
 
+# Permissions for appuser
+RUN chown -R appuser:appuser /home/appuser/logs/cronjob.log /home/appuser/RunDashboard
+
 # Switch back to appuser
 USER appuser
 WORKDIR /home/appuser/
