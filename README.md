@@ -58,7 +58,7 @@ This will allow access to CLI inside the container
 
 ## Data sources and calculations
 ### Extraction
-All metrics are extracted and calculated from multiQC json files. The json parser has been written to extract data from multiQC json files issued from Freezeman, using C3G's custom template. They are then stored in a PostGreSQL database.
+All metrics are extracted and calculated from MultiQC json files. The json parser has been written to extract data from MultiQC json files issued from Freezeman, using C3G's custom template. They are then stored in a PostGreSQL database.
 **size**
 
 
@@ -76,9 +76,9 @@ Run identifier. A run could contain multiple project IDs. Run ID is extracted fr
 ## Possible issues
 ### Database connection
 ### New sequencer or json parsing issues
-Each time a new sequencer gets added, config.ini, config.py, and functions.py need to be updated.
+Each time a new sequencer gets added, `config.ini` needs to be updated.
 
-For config.ini, simply add:
+For `config.ini`, simply add:
 
 ```
 [new_sequencer]
@@ -90,28 +90,10 @@ vcf=['path']['in_json']
 bases=['path']['in_json']
 ```
 
-For config.py, add the following function:
-```
-def new_sequencerConfig(filename='RunDashboard/config.ini', section="new_sequencer"):
-    jsonConfig = config(filename, section)
-    return jsonConfig
-```
+Make sure that `[new_sequencer]` is written exactly as what the MultiQC json file contains. 
+It is parsed in `functions.py`, in the function `runDescrambler` as `seqtype = header[3]['Seqtype']`.
 
-For functions.py, find the function configSeq(). Modify to include:
-
-```
-def configSeq(seqtype):
-    match seqtype:
-        case "novaseq":
-            configSeq = novaseqConfig()
-        case "dnbseqt7":
-            configSeq = t7Config()
-        case "new_sequencer":
-            configSeq = new_sequencerConfig()
-    return configSeq
-```
-
-Currently config.ini has novaseq and dnbseqt7 added. If the json issued from multiqc ever changes the paths to the metrics used, then the config file paths will need to be changed in config.ini.
+Currently `config.ini` has novaseq and dnbseqt7 added. If the json issued from MultiQC ever changes the paths to the metrics used, then the config file paths will need to be changed in `config.ini`.
 
 ### Dashboard
 
