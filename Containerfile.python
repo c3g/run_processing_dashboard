@@ -15,21 +15,21 @@ RUN useradd -ms /bin/bash appuser && \
     configparser
 
 # Set up directory structure and copy files
-COPY RunDashboard/argparseDescrambler.py /RunDashboard/argparseDescrambler.py
-COPY RunDashboard/config.ini /RunDashboard/config.ini
-COPY RunDashboard/config.py /RunDashboard/config.py
-COPY RunDashboard/cronjob.sh /RunDashboard/cronjob.sh
-COPY RunDashboard/descrambler.py /RunDashboard/descrambler.py
-COPY RunDashboard/functions.py /RunDashboard/functions.py
-COPY testData/multiqc_data_3MCCDRX3.json /RunDashboard/data/multiqc_data_3MCCDRX3.json
+COPY RunDashboard/argparseDescrambler.py /home/appuser/RunDashboard/argparseDescrambler.py
+COPY RunDashboard/config.ini /home/appuser/RunDashboard/config.ini
+COPY RunDashboard/config.py /home/appuser/RunDashboard/config.py
+COPY RunDashboard/cronjob.sh /home/appuser/RunDashboard/cronjob.sh
+COPY RunDashboard/descrambler.py /home/appuser/RunDashboard/descrambler.py
+COPY RunDashboard/functions.py /home/appuser/RunDashboard/functions.py
+COPY testData/multiqc_data_3MCCDRX3.json /home/appuser/RunDashboard/data/multiqc_data_3MCCDRX3.json
 COPY entrypoint.sh /entrypoint.sh
 
-# Set permissions and convert script format
-RUN chmod 775 /RunDashboard/cronjob.sh && \
-    dos2unix /RunDashboard/cronjob.sh && \
-    mkdir -p /RunDashboard/data
+# Permissions, convert format to unix, make data folder
+RUN chmod 775 /home/appuser/RunDashboard/cronjob.sh && \
+    dos2unix /home/appuser/RunDashboard/cronjob.sh && \
+    mkdir -p /home/appuser/RunDashboard/data
     
-RUN chmod +x /RunDashboard/cronjob.sh /entrypoint.sh
+RUN chmod +x /home/appuser/RunDashboard/cronjob.sh /entrypoint.sh
 
 # Switch back to appuser
 USER appuser
