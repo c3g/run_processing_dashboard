@@ -1,6 +1,10 @@
 # run_processing_dashboard
 Aggregates summary metrics from Freezeman MultiQC reports and displays them in an interactive dashboard.
 
+!!IMPORTANT!!
+
+Currently only novaseq and T7 instruments are set up. To add more instruments follow instructions in Usage
+
 ## Table of Contents
 - [Overview](#overview)
 - [Deployment](#deployment)
