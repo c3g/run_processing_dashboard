@@ -7,7 +7,7 @@ if [ $(find /home/appuser/RunDashboard/data/*.json 2> /dev/null| wc -l) -gt 0 ];
     for file in $(find /home/appuser/RunDashboard/data/*.json)
     do
         date +"%Y-%m-%d %T"
-  	    sudo python3 /home/appuser/RunDashboard/descrambler.py -v "$file"
+  	    python3 /home/appuser/RunDashboard/descrambler.py -v "$file"
         rm "$file"
     done
 else
