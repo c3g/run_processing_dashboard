@@ -75,6 +75,11 @@ Run identifier. A run could contain multiple project IDs. Run ID is extracted fr
 
 ## Possible issues
 ### Database connection
+`'NoneType' object is not iterable`
+
+
+This error message shows when the environment variable for database configuration is either not set up or not accessible. The environment variable needs to either be reset when starting the container, or the `-db` option can be specified when starting `desrambler.py`.
+
 ### New sequencer or json parsing issues
 Each time a new sequencer gets added, `config.ini` needs to be updated.
 
