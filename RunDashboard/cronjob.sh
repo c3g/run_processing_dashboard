@@ -3,14 +3,16 @@
 # if there are any, will call descrambler on each file then remove the json file
 # if there are none, will exit
 
-if [ $(find /home/appuser/RunDashboard/data/*.json 2> /dev/null| wc -l) -gt 0 ]; then
-    for file in $(find /home/appuser/RunDashboard/data/*.json)
+if [ $(find /app/RunDashboard/data/*.json 2> /dev/null| wc -l) -gt 0 ]; then
+    for file in $(find /app/RunDashboard/data/*.json)
     do
         date +"%Y-%m-%d %T"
-  	    python3 /home/appuser/RunDashboard/descrambler.py -v "$file"
+        echo "Descrambling $file"
+  	    python3 /app/RunDashboard/descrambler.py -v "$file"
         rm "$file"
+        echo -e "Descrambling done, $file removed \n\n"
     done
-else
+else 
     date +"%Y-%m-%d %T"
-    echo "No new data to descramble"
+    echo -e "No new data to descramble \n\n"
 fi
