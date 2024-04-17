@@ -43,15 +43,29 @@ podman run -d \
     --name container_name \
     --secret db\
     --env RP_DASHBOARD_INI=/run/secrets/db \
-    --restart=always \
     image_name
 ```
-### Accessing container
+
+To deploy Containerfile.R, first buld the image:
+```
+podman build -f Containerfile.python -t image_name
+```
+Then run the container. Host needs to be specified since this container deploys a webpage:
+```
+podman run -d \
+    --name container_name \
+    --secret db\
+    --env RP_DASHBOARD_INI=/run/secrets/db \
+    --add-host=ip.address
+    image_name
+```
+
+### Accessing logs
 Enter the command:
 ```
-podman exec -it container_name /bin/bash
+podman logs containername
 ```
-This will allow access to CLI inside the container
+This will logs of the processes run inside.
 
 ## Usage
 ### Dashboard
