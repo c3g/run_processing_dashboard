@@ -15,29 +15,30 @@ RUN useradd -ms /bin/bash appuser && \
     configparser
 
 # Set up directory structure and copy files
-COPY RunDashboard/argparseDescrambler.py /home/appuser/RunDashboard/argparseDescrambler.py
-COPY RunDashboard/config.ini /home/appuser/RunDashboard/config.ini
-COPY RunDashboard/config.py /home/appuser/RunDashboard/config.py
-COPY RunDashboard/cronjob.sh /home/appuser/RunDashboard/cronjob.sh
-COPY RunDashboard/descrambler.py /home/appuser/RunDashboard/descrambler.py
-COPY RunDashboard/functions.py /home/appuser/RunDashboard/functions.py
-COPY testData/multiqc_data_3MCCDRX3.json /home/appuser/RunDashboard/data/multiqc_data_3MCCDRX3.json
-COPY entrypoint.sh /entrypoint.sh
+COPY RunDashboard/argparseDescrambler.py /app/RunDashboard/argparseDescrambler.py
+COPY RunDashboard/config.ini /app/RunDashboard/config.ini
+COPY RunDashboard/config.py /app/RunDashboard/config.py
+COPY RunDashboard/cronjob.sh /app/RunDashboard/cronjob.sh
+COPY RunDashboard/descrambler.py /app/RunDashboard/descrambler.py
+COPY RunDashboard/functions.py /app/RunDashboard/functions.py
+COPY testData/multiqc_data_3MCCDRX3.json /app/RunDashboard/data/multiqc_data_3MCCDRX3.json
+COPY entrypoint.sh /app/entrypoint.sh
 
 # Permissions, convert format to unix, make data folder
-RUN chmod 775 /home/appuser/RunDashboard/cronjob.sh && \
-    dos2unix /home/appuser/RunDashboard/cronjob.sh && \
-    mkdir -p /home/appuser/RunDashboard/data && \
-    mkdir -p /home/appuser/logs/ && \
-    touch /home/appuser/logs/cronjob.log
+RUN chmod 775 /app/RunDashboard/cronjob.sh && \
+    dos2unix /app/RunDashboard/cronjob.sh && \
+    mkdir -p /app/RunDashboard/data && \
+    mkdir -p /app/logs/ && \
+    touch /app/logs/cronjob.log
     
-RUN chmod +x /home/appuser/RunDashboard/cronjob.sh /entrypoint.sh
+RUN chmod +x /app/RunDashboard/cronjob.sh /app/entrypoint.sh
 
 # Permissions for appuser
-RUN chown -R appuser:appuser /home/appuser/logs/cronjob.log /home/appuser/RunDashboard
+RUN chown -R appuser:appuser /app/logs/cronjob.log /app/RunDashboard
 
 # Switch back to appuser
 USER appuser
-WORKDIR /home/appuser/
-# Specify the entrypoint and command
-ENTRYPOINT [ "/entrypoint.sh" ]
+WORKDIR /app/
+
+# Entrypoint!!! modify entrypoint.sh to change interval at which cronjob runs
+ENTRYPOINT [ "/app/entrypoint.sh" ]

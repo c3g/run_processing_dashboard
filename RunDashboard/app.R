@@ -9,8 +9,10 @@ library(DBI)
 library(RPostgres)
 library(ini)
 
+# Getting db config file from environment variable
+
 # Parsing config file
-dbconfig <- read.ini("database.ini")
+dbconfig <- read.ini(Sys.getenv("RP_DASHBOARD_INI"))
 dbconfig <- dbconfig$postgresql
 
 # Database connect -----
