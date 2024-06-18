@@ -22,7 +22,7 @@ con <- DBI::dbConnect(RPostgres::Postgres(),
                       user = dbconfig$user,
                       password = dbconfig$password,
                       port = dbconfig$port)
-alldf <- DBI::dbGetQuery(con, 'SELECT * FROM runs NATURAL JOIN project_entry')
+alldf <- DBI::dbGetQuery(con, "SELECT * FROM runs NATURAL JOIN project_entry")
 alldf$seqdate <- as.Date(alldf$seqdate)
 dbDisconnect(con)
 
@@ -33,7 +33,6 @@ dbDisconnect(con)
 ui <- fluidPage(
   theme = shinytheme("cerulean"),
   title = "DashRun'R",
-  
   #css elements for navigation bar
   tags$style(HTML("
       #navbar {
@@ -45,16 +44,16 @@ ui <- fluidPage(
           border-radius: 10px;
       }
     ")),
-  
   fluidRow(
     # Outputs ------------------------------------------------------------------
     column(9,
-      # loads image before 
+      # loads image before
       conditionalPanel(
         condition = "input.submit == false",
         br(), br(),
         HTML('<center><img src="logo.png", height = 400></center>'),
-        HTML('<center><h2>To get started, select dates then click "Submit dates"</h2></center>')
+        HTML('<center><h2>To get started, select dates then click 
+              "Submit dates"</h2></center>')
       ),
       conditionalPanel(
         condition = "input.submit",
@@ -62,9 +61,9 @@ ui <- fluidPage(
         highchartOutput("mainPlot"),
         # Manages tabs
         tabsetPanel(type = "tabs",
-                    tabPanel("Summary", 
-                             helpText("Summary of all data points within selected
-                                      date range."),
+                    tabPanel("Summary",
+                             helpText("Summary of all data points within 
+                                      selected date range."),
                              tableOutput("summary")),
                     
                     tabPanel("Per project ID",
