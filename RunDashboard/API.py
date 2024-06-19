@@ -4,6 +4,8 @@ from flask import Flask, request, abort, jsonify
 from functools import wraps
 import ssl
 
+from descrambler import descrambler, test
+
 context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
 context.load_cert_chain('./RunDashboard/keys/server.crt', './RunDashboard/keys/server.key', None)
 
@@ -20,12 +22,19 @@ def require_appkey(view_function):
 
 app = Flask(__name__)
 
+@app.route('/test', methods=["POST"])
+@require_appkey
+def test():
+    data = request.get_json
+    return test(data)
+
 @app.route('/descramble', methods=["POST"])
 @require_appkey
 def descramble():
-    json_data = request.get_json()
-    descrambled_text = json_data['text']
-    return jsonify({'descrambled_text': descrambled_text})
+    data = request.get_json()
+    descrambler(data)
+    return "request went through"
+    # return jsonify({'something': stuff})
 
 @app.route('/')
 def index():
@@ -34,4 +43,4 @@ def index():
 # if __name__== '__main__':
 #     app.run(debug=True, ssl_context=context)
 if __name__ == '__main__':
-    app.run(debug=False, host='localhost', port=80, ssl_context=context)
+    app.run(debug=False, host='localhost', port=5000, ssl_context=context)
