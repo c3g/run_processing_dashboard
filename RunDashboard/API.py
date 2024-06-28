@@ -1,10 +1,10 @@
 # only serves to create an API route that triggers descrambler.py
 
-from flask import Flask, request, abort, jsonify
+from flask import Flask, request, abort
 from functools import wraps
 import ssl
 
-from descrambler import descrambler, test
+from descrambler import descrambler
 
 context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
 context.load_cert_chain('./RunDashboard/keys/server.crt', './RunDashboard/keys/server.key', None)
@@ -34,13 +34,10 @@ def descramble():
     data = request.get_json()
     descrambler(data)
     return "request went through"
-    # return jsonify({'something': stuff})
 
 @app.route('/')
 def index():
     return 'Descrambler API is up'
 
-# if __name__== '__main__':
-#     app.run(debug=True, ssl_context=context)
 if __name__ == '__main__':
     app.run(debug=False, host='localhost', port=5000, ssl_context=context)

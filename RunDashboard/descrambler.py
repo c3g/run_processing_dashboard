@@ -4,12 +4,6 @@ import json
 import os
 from argparseDescrambler import argparseDescrambler
 
-def test(json_data=None):
-    if json_data == None:
-        return "there is none"
-    else:
-        return "there is something"
-
 def descrambler(json_data=None):
 
     if json_data == None:
