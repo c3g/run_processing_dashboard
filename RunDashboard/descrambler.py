@@ -5,7 +5,7 @@ import os
 from argparseDescrambler import argparseDescrambler
 
 def descrambler(json_data=None):
-
+    final_output = ""
     if json_data == None:
         # stores parsed CLI arguments
         args = argparseDescrambler()
@@ -26,7 +26,8 @@ def descrambler(json_data=None):
     runData = [run_id, instrument, flowcell, seqtype, date] # entry in run table
     if verbose:
         functions.contextRun(runData) # prints to screen run information received
-    # functions.checkRun(runData, database, verbose) # checks if run already exists in database
+    # output = functions.checkRun(runData, database) # checks if run already exists in database
+    # final_output.append(output)
 
     #separates run data into projects
     project_dict = functions.descramble_projects(data)
@@ -40,6 +41,9 @@ def descrambler(json_data=None):
         if verbose:
             functions.contextEntry(entryData)
         # functions.checkEntry(entryData, database, verbose) # checks if entry already exists in database
+    
+    if verbose:
+        return: output
 
 # command line input
 if __name__ == "__main__":

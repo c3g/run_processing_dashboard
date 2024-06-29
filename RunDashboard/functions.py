@@ -186,20 +186,19 @@ def contextEntry(entryData):
           "\n Number of samples: ", entryData[7], "\n Total number of bases sampled: ", entryData[8], "\n Average sequencing depth at sites in VCF file:", entryData[9])
 
 # Checks if a run is already in database and triggers actions
-def checkRun(runData, dbconfig, verbose):
+def checkRun(runData, dbconfig):
     try:
+        output = ""
         results = getRun(runData, dbconfig)
         if len(results) > 0:
             updateRun(runData, dbconfig) 
-            newResults = getRun(runData, dbconfig)            
-            if verbose:
-                print("\nA run in the database already has this run ID. Current entry in database: \n", results, \
-                      "\nEntry will be replaced with new data: ")
-                print("", newResults)
+            newResults = getRun(runData, dbconfig)
+            output.append(f"\nA run in the database already has this run ID. \
+                          Current entry in database: \n{results}\nEntry will be replaced with new data: \n{newResults}\n")
         else:
-            addRun(runData)            
-            if verbose:
-                print("\nThe run will be added to the database")
+            addRun(runData)
+            output.append(f"\nThe run will be added to the database\n")
+        return output            
     except psycopg2.Error as coyote:
         print (coyote)
 
