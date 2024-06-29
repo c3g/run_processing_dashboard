@@ -35,4 +35,4 @@ WORKDIR /app/
 
 # Deploy the flask app
 CMD ["python", "/app/RunDashboard/API.py"]
-EXPOSE 5000
+EXPOSE 5001

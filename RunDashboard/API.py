@@ -32,12 +32,12 @@ def test():
 @require_appkey
 def descramble():
     data = request.get_json()
-    descrambler(data)
-    return "request went through"
+    output = descrambler(data)
+    return output
 
 @app.route('/')
 def index():
     return 'Descrambler API is up'
 
 if __name__ == '__main__':
-    app.run(debug=False, host='localhost', port=5000, ssl_context=context)
+    app.run(debug=True, host='localhost', port=5000, ssl_context=context)

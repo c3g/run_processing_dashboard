@@ -3,9 +3,10 @@ import sys
 import json
 import os
 from argparseDescrambler import argparseDescrambler
+import datetime
 
 def descrambler(json_data=None):
-    final_output = ""
+    final_output = str(datetime.datetime.now())
     if json_data == None:
         # stores parsed CLI arguments
         args = argparseDescrambler()
@@ -15,8 +16,10 @@ def descrambler(json_data=None):
             data = json.load(json_data)
 
     else:
-        (database, verbose, config_file) = (os.environ.get("RP_DASHBOARD_INI"), True, "RunDashboard/config.ini")
+        (database, verbose, config_file) = ("RunDashboard/database.ini", True, "RunDashboard/config.ini")
         data = json_data
+        # (database, verbose, config_file) = (os.environ.get("RP_DASHBOARD_INI"), True, "RunDashboard/config.ini")
+        # data = json_data
 
     # # creating tables in database if not already created
     # functions.init(database)
@@ -24,10 +27,10 @@ def descrambler(json_data=None):
     # parses data for run table
     (run_id, instrument, flowcell, seqtype, date) = functions.runDescrambler(data)
     runData = [run_id, instrument, flowcell, seqtype, date] # entry in run table
-    if verbose:
-        functions.contextRun(runData) # prints to screen run information received
+    output = functions.contextRun(runData) # prints to screen run information received
+    final_output += output
     # output = functions.checkRun(runData, database) # checks if run already exists in database
-    # final_output.append(output)
+    # final_output += output
 
     #separates run data into projects
     project_dict = functions.descramble_projects(data)
@@ -38,12 +41,14 @@ def descrambler(json_data=None):
     # parses data for project_entry table
     for project_id in project_dict.keys():
         entryData = functions.entryDescrambler(data, project_id, project_dict, run_id, configSeq)
-        if verbose:
-            functions.contextEntry(entryData)
-        # functions.checkEntry(entryData, database, verbose) # checks if entry already exists in database
+        output = functions.contextEntry(entryData)
+        final_output += output
+        # output = functions.checkEntry(entryData, database, verbose) # checks if entry already exists in database
+        # final_output += output
     
     if verbose:
-        return: output
+        print(final_output)
+        return final_output
 
 # command line input
 if __name__ == "__main__":

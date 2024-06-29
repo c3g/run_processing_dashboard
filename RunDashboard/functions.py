@@ -176,14 +176,16 @@ def descramble_sumBases(project_id, project_dict, data, configSeq):
 # prints out data extracted
     
 def contextRun(runData):
-    print("\n=====  run data received: =====")
-    print("\n Run ID: ", runData[0], "\n Instrument: ", runData[1], "\n Flowcell: ", runData[2], "\n Sequencing type: ", runData[3], "\n Date: ", runData[4])
+    output = "\n=====  run data received: ====="
+    output += f"\n Run ID: {runData[0]} \n Instrument: {runData[1]} \n Flowcell: {runData[2]} \n Sequencing type: {runData[3]} \n Date: {runData[4]}"
+    return output
 
 def contextEntry(entryData):
-    print("\n=====  entry data received: =====")
-    print("\n Entry ID: ", entryData[0], "\n Project ID: ", entryData[1], "\n Run ID: ", entryData[2], "\n Average depth: ", entryData[3], \
-          "\n Average duplication rate: ", entryData[4], "\n Average Q30: ", entryData[5], "\n Average yield: ", entryData[6], \
-          "\n Number of samples: ", entryData[7], "\n Total number of bases sampled: ", entryData[8], "\n Average sequencing depth at sites in VCF file:", entryData[9])
+    output = "\n=====  entry data received: ====="
+    output += f"\n Entry ID: {entryData[0]} \n Project ID: {entryData[1]} \n Run ID: {entryData[2]} \n Average depth: {entryData[3]} \
+          \n Average duplication rate: {entryData[4]} \n Average Q30: {entryData[5]} \n Average yield: {entryData[6]} \
+          \n Number of samples: {entryData[7]} \n Total number of bases sampled: {entryData[8]} \n Average sequencing depth at sites in VCF file: {entryData[9]}"
+    return output
 
 # Checks if a run is already in database and triggers actions
 def checkRun(runData, dbconfig):
@@ -193,11 +195,10 @@ def checkRun(runData, dbconfig):
         if len(results) > 0:
             updateRun(runData, dbconfig) 
             newResults = getRun(runData, dbconfig)
-            output.append(f"\nA run in the database already has this run ID. \
-                          Current entry in database: \n{results}\nEntry will be replaced with new data: \n{newResults}\n")
+            output += f"\nA run in the database already has this run ID. \nCurrent entry in database: \n{results}\nEntry will be replaced with new data: \n{newResults}\n"
         else:
             addRun(runData)
-            output.append(f"\nThe run will be added to the database\n")
+            output += f"\nThe run will be added to the database\n"
         return output            
     except psycopg2.Error as coyote:
         print (coyote)
@@ -205,19 +206,18 @@ def checkRun(runData, dbconfig):
 # Checks if an entry is already in database and triggers actions
 def checkEntry(entryData, dbconfig, verbose):
     try:
+        output = ""
         results = getEntry(entryData, dbconfig)
         if len(results) > 0:
             updateEntry(entryData, dbconfig)               
-            newResults = getEntry(entryData, dbconfig)            
-            if verbose:
-                print("\nAn entry in the database already has this entry ID. Current entry in database: \n", results, \
-                      "\nEntry will be replaced with new data: ")
-                print("", newResults)
+            newResults = getEntry(entryData, dbconfig)
+            output += f"\nAn entry in the database already has this entry ID. Current entry in database: \n {results} \
+                      \nEntry will be replaced with new data: "
+            output += f" {newResults}"
         else:
-            addEntry(entryData)            
-            if verbose: 
-                print("\nThe entry will be added to the database")
-
+            addEntry(entryData)
+            output += f"\nThe entry will be added to the database"
+        return output
     except psycopg2.Error as coyote:
         print (coyote)
 
