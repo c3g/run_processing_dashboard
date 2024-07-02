@@ -18,19 +18,19 @@ def descrambler(json_data=None):
     else:
         (database, verbose, config_file) = ("RunDashboard/database.ini", True, "RunDashboard/config.ini")
         data = json_data
-        # (database, verbose, config_file) = (os.environ.get("RP_DASHBOARD_INI"), True, "RunDashboard/config.ini")
-        # data = json_data
+        (database, verbose, config_file) = (os.environ.get("RP_DASHBOARD_INI"), True, "RunDashboard/config.ini")
+        data = json_data
 
     # # creating tables in database if not already created
-    # functions.init(database)
+    functions.init(database)
 
     # parses data for run table
     (run_id, instrument, flowcell, seqtype, date) = functions.runDescrambler(data)
     runData = [run_id, instrument, flowcell, seqtype, date] # entry in run table
     output = functions.contextRun(runData) # prints to screen run information received
     final_output += output
-    # output = functions.checkRun(runData, database) # checks if run already exists in database
-    # final_output += output
+    output = functions.checkRun(runData, database) # checks if run already exists in database
+    final_output += output
 
     #separates run data into projects
     project_dict = functions.descramble_projects(data)
@@ -43,8 +43,8 @@ def descrambler(json_data=None):
         entryData = functions.entryDescrambler(data, project_id, project_dict, run_id, configSeq)
         output = functions.contextEntry(entryData)
         final_output += output
-        # output = functions.checkEntry(entryData, database, verbose) # checks if entry already exists in database
-        # final_output += output
+        output = functions.checkEntry(entryData, database, verbose) # checks if entry already exists in database
+        final_output += output
     
     if verbose:
         print(final_output)
