@@ -3,6 +3,10 @@
 from flask import Flask, request, abort
 from functools import wraps
 import ssl
+import logging
+
+# configuring logging
+logging.basicConfig(level=logging.INFO)
 
 from descrambler import descrambler
 
@@ -33,6 +37,7 @@ def test():
 def descramble():
     data = request.get_json()
     output = descrambler(data)
+    logging.info(output)
     return output
 
 @app.route('/')
