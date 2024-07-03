@@ -16,7 +16,7 @@ def descrambler(json_data=None):
             data = json.load(json_data)
 
     else:
-        (database, verbose, config_file) = ("RunDashboard/database.ini", True, "RunDashboard/config.ini")
+        (database, verbose, config_file) = (os.environ.get("RP_DASHBOARD_INI"), True, "RunDashboard/config.ini")
         data = json_data
         (database, verbose, config_file) = (os.environ.get("RP_DASHBOARD_INI"), True, "RunDashboard/config.ini")
         data = json_data
