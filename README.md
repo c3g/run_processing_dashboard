@@ -3,7 +3,8 @@ Aggregates summary metrics from Freezeman MultiQC reports and displays them in a
 
 !!IMPORTANT!!
 
-Currently only novaseq and T7 instruments are set up. To add more instruments follow instructions in Usage
+Currently only novaseq and T7 instruments are set up. To add more instruments follow instructions in Usage.
+I am also assuming that this repo will remain private so keys and db settings are in the open
 
 ## Table of Contents
 - [Overview](#overview)
@@ -71,6 +72,14 @@ podman logs containername
 This will logs of the processes run inside.
 
 ## Usage
+### API call
+
+API key needs to match the one in /keys
+
+```
+curl -k -X POST https://deployment-ip-that-is-not-there-yet/descramble -H "Content-Type: application/json" -H "descrambler-key: 0lwjca8sluLpAL9C1F9YLhL8mHNTKkxk" -d @path/to/json
+```
+
 ### Dashboard
 
 ## Data sources and calculations
