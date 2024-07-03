@@ -30,7 +30,9 @@ Containerfile.R contains the dashboard
 
 Containerfile.python contains the data parsing script
 
-To deploy Containerfile.python and enable connection to the database, first access the repository. Then build the image :
+Deployment of Containerfile.python and Containerfile.dashboard is the same. Both need to go through the steps of building the image, creating the secret variable, running with the environment variable, and deploying with a host ip address.
+
+To deploy the Containerfiles and enable connection to the database, first access the repository. Then build the image :
 ```
 podman build -f Containerfile.python -t image_name
 ```
