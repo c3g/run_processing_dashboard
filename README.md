@@ -18,11 +18,12 @@ The run processing dashboard is divided into 2 parts:
 - data extraction
 - interactive dashboard
 
-1. Data processed on Abacus will be copied onto the /data folder of the container issued from dockerfile.python, which is deployed on a VM. Only the json of the Freezeman MultiQC is needed.
-2. A cronjob in the container will check for the presence of json files in the /data folder every 10 minutes. If there is such a file, descrambler.py will be run on that file, after which the json file will be deleted from the /data folder.
-3. descrambler.py parses through the json file and compiles metrics needed. It then inserts the data into a PostGreSQL database, which is also located in the VM. If there is already an entry with the same run info, the metrics will get updated instead.
-4. In another container deployed from dockerfile.dashboard, app.R contains the interactive dashboard. It extracts data from the PostGreSQL database.
-5. Clients are able to access the interactive dashboard via https://dashrunr-c3g.dev-sd4h.ca.
+1. There are two ways to feed data to the dashboard. The main way will be via API calls. The second way through CLI to descrambler.py is mostly used for debugging and testing.
+- 1a. JSON data on Abacus is given to API.py through an API call, which then triggers descrambler.py
+- 1b. The path to a JSON file already on the VM is indicated via command line interface (CLI) to descrambler.py, which uses argparseDescrambler.py to parse the input.
+2. descrambler.py parses through the json file and compiles metrics needed. It then inserts the data into a PostGreSQL database, which is also located in the VM. If there is already an entry with the same run info, the metrics will get updated instead.
+3. In another container deployed from Containerfile.dashboard, app.R contains the interactive dashboard. It extracts data from the PostGreSQL database.
+4. Clients are able to access the interactive dashboard via https://dashrunr-c3g.dev-sd4h.ca.
 
 ## Deployment
 Containerfile.R contains the dashboard
