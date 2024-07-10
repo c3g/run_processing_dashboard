@@ -37,24 +37,22 @@ To deploy the Containerfiles and enable connection to the database, first access
 ```
 podman build -f Containerfile.python -t image_name
 ```
-Create a secret for the database configurations:
-```
-podman secret create db RunDashboard/database.ini
-```
-Then run the container with the secret and set the environment variable that will be parsed:
-```
-podman run -d \
-    --name container_name \
-    --secret db\
-    --env RP_DASHBOARD_INI=/run/secrets/db \
-    image_name
-```
+Database configuration file, certificate, certificate key, and API key are stored in secrets.
 
-To deploy Containerfile.R, first buld the image:
+Create a secret for the database configurations for both Containerfile.python and Containerfile.dashhboard:
 ```
-podman build -f Containerfile.python -t image_name
+podman secret create db /path/to/database.ini
 ```
-Then run the container. Host needs to be specified since this container deploys a webpage:
+For Containerfile.python only create a secret for certificate, certificate key, and API key
+```
+podman secret create cert /path/to/server.crt
+podman secret create certkey /path/to/server.key
+podman secret create apikey /path/to/api.key
+```
+Then run the container with the secret and set the environment variable that will be parsed. 
+
+
+For Containerfile.dashboard:
 ```
 podman run -d \
     --name container_name \
@@ -64,20 +62,32 @@ podman run -d \
     image_name
 ```
 
+For Containerfile.python:
+```
+podman run -d \
+    --name container_name \
+    --secret db\
+    --env RP_DASHBOARD_INI=/run/secrets/db \
+    --env RP_DASHBOARD_CERT=/run/secrets/cert \
+    --env RP_DASHBOARD_KEY=/run/secrets/certkey \
+    --env DESCRAMBLER_KEY=/run/secrets/apikey \
+    --add-host=ip.address
+    image_name
+```
+
 ### Accessing logs
 Enter the command:
 ```
 podman logs containername
 ```
-This will logs of the processes run inside.
+This will show logs of the processes run inside.
 
 ## Usage
 ### API call
-
-API key needs to match the one in /keys
+For descrambler-key, the content needs to match api.key. api.key is not hosted on this repository.
 
 ```
-curl -k -X POST https://deployment-ip-that-is-not-there-yet/descramble -H "Content-Type: application/json" -H "descrambler-key: 0lwjca8sluLpAL9C1F9YLhL8mHNTKkxk" -d @path/to/json
+curl -k -X POST https://deployment-ip-that-is-not-there-yet/descramble -H "Content-Type: application/json" -H "descrambler-key: contentoffile" -d @path/to/json
 ```
 
 ### Dashboard
