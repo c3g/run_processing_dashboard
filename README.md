@@ -3,7 +3,7 @@ Aggregates summary metrics from Freezeman MultiQC reports and displays them in a
 
 !!IMPORTANT!!
 
-Currently only novaseq and T7 instruments are set up. To add more instruments follow instructions in Usage.
+Currently only novaseq, novaseqx, and T7 instruments are set up. To add more instruments follow instructions in Usage.
 I am also assuming that this repo will remain private so keys and db settings are in the open
 
 ## Table of Contents
@@ -124,7 +124,7 @@ bases=['path']['in_json']
 Make sure that `[new_sequencer]` is written exactly as what the MultiQC json file contains. 
 It is parsed in `functions.py`, in the function `runDescrambler` as `seqtype = header[3]['Seqtype']`.
 
-Currently `config.ini` has novaseq and dnbseqt7 added. If the json issued from MultiQC ever changes the paths to the metrics used, then the config file paths will need to be changed in `config.ini`.
+Currently `config.ini` has novaseq, novaseqx and dnbseqt7 added. If the json issued from MultiQC ever changes the paths to the metrics used, then the config file paths will need to be changed in `config.ini`.
 
 ### Dashboard
 
