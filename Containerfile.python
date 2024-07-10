@@ -22,9 +22,6 @@ COPY RunDashboard/config.py /app/RunDashboard/config.py
 COPY RunDashboard/descrambler.py /app/RunDashboard/descrambler.py
 COPY RunDashboard/functions.py /app/RunDashboard/functions.py
 COPY RunDashboard/API.py /app/RunDashboard/API.py
-COPY RunDashboard/keys/api.key /app/RunDashboard/keys/api.key
-COPY RunDashboard/keys/server.key /app/RunDashboard/keys/server.key
-COPY RunDashboard/keys/server.crt /app/RunDashboard/keys/server.crt
 COPY testData/multiqc_data_3MCCDRX3.json /app/RunDashboard/testData/multiqc_data_3MCCDRX3.json
 
 # Permissions for appuser
