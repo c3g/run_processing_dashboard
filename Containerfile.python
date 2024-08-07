@@ -1,4 +1,4 @@
-FROM python:3.11
+FROM python:3.12
 LABEL maintainer="jieying.huang@gmail.com"
 
 # Creates a user and switches back to root
@@ -13,7 +13,8 @@ RUN useradd -ms /bin/bash appuser && \
     psycopg2 \
     datetime \
     configparser \
-    flask
+    flask \
+    gunicorn
 
 # Set up directory structure and copy files
 COPY RunDashboard/argparseDescrambler.py /app/RunDashboard/argparseDescrambler.py
