@@ -31,7 +31,7 @@ def require_appkey(view_function):
 
 app = Flask(__name__)
 
-@app.route('/descramble', methods=["POST"])
+@app.route('/update', methods=["POST"])
 @require_appkey
 def descramble():
     data = request.get_json()
