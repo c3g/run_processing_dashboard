@@ -24,7 +24,7 @@ COPY RunDashboard/descrambler.py /app/RunDashboard/descrambler.py
 COPY RunDashboard/functions.py /app/RunDashboard/functions.py
 COPY RunDashboard/API.py /app/RunDashboard/API.py
 COPY testData/multiqc_data_3MCCDRX3.json /app/RunDashboard/testData/multiqc_data_3MCCDRX3.json
-COPY RunDashboard/gunicorn_config.py /app/gunicorn_config.py
+COPY RunDashboard/gunicorn_config.py /app/RunDashboard/gunicorn_config.py
 
 # Permissions for appuser
 RUN chown -R appuser:appuser /app
