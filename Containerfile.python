@@ -31,7 +31,7 @@ RUN chown -R appuser:appuser /app
 
 # Switch back to appuser
 USER appuser
-WORKDIR /app/
+WORKDIR /app/RunDashboard
 
 # Deploy the flask app
 ENTRYPOINT ["gunicorn", "--config", "gunicorn_config.py", "API:app"]
