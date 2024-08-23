@@ -197,7 +197,7 @@ def checkRun(runData, dbconfig):
             newResults = getRun(runData, dbconfig)
             output += f"\nA run in the database already has this run ID. \nCurrent entry in database: \n{results}\nEntry will be replaced with new data: \n{newResults}\n"
         else:
-            addRun(runData)
+            addRun(runData, dbconfig)
             output += f"\nThe run will be added to the database\n"
         return output            
     except psycopg2.Error as coyote:
