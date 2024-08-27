@@ -84,7 +84,7 @@ ui <- fluidPage(
         HTML('<img src="footer.png", height = 200>'),
         highchartOutput("mainPlot"),
         # Manages tabs
-        tabsetPanel(type = "tabs",
+        tabsetPanel(id = "tabs", type = "tabs",
                     tabPanel("Summary",
                              helpText("Summary of all data points within 
                                       selected date range."),
@@ -185,10 +185,26 @@ server <- function(input, output) {
     validate(
       need(nrow(runsdf()) > 0 , "No data for period selected. Please select another date range then click 'Submit dates'")
     )
-    runsdf() %>%
-      select(seqdate, input$y) %>%
+    
+    grouping_column <- switch (input$tabs,
+                               "Per project ID" = "project_id",
+                               "Per instrument" = "instrument",
+                               "Per sequencing type" = "seqtype",
+                               NULL)
+    
+    if (input$tabs == "Summary") {
+      df <- runsdf() %>%
+        select(seqdate, input$y) %>%
+        rename(x_date = seqdate, y_metric = input$y)
+    } else{
+    df <- runsdf() %>%
+      select(seqdate, input$y, all_of(grouping_column)) %>%
       rename(x_date = seqdate,
-             y_metric = input$y)
+             y_metric = input$y,
+             group = !!sym(grouping_column)) %>%
+      mutate(group = as.factor(group))
+    }
+    df
   })  
   
   #---- plot subtitle
@@ -198,10 +214,20 @@ server <- function(input, output) {
   
   #---- main graph
   output$mainPlot <- renderHighchart({
-    hc <- highchart() %>%
-      hc_add_series(data = plot_df(), 
-                    type = "scatter",
-                    hcaes(x = x_date, y = y_metric )) %>%
+    if (input$tabs == "Summary") {
+      hc <- highchart() %>%
+        hc_add_series(data = plot_df(), 
+                      type = "scatter",
+                      hcaes(x = x_date, y = y_metric))
+    } else{
+      hc <- highchart() %>%
+        hc_add_series(data = plot_df(), 
+                      type = "scatter",
+                      hcaes(x = x_date, y = y_metric, group = group))
+    }
+
+    
+    hc <- hc %>%
       hc_xAxis(type = "datetime", 
                dateTimeLabelFormats = list(day = '%y-%m-%d'), 
                title = list(text = "Date"))
