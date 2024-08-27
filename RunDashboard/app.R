@@ -245,7 +245,7 @@ server <- function(input, output) {
   #---- summary tab
   summaryTable <- reactive({
     projects <- n_distinct(runsdf()$project_id)
-    runs <- n_distinct(runsdf()$run)
+    runs <- n_distinct(runsdf()$run_id)
     samples <- sum(runsdf()$numsamples, na.rm = T)
     depth <- mean(runsdf()$avgdepth, na.rm = T)
     yield <- mean(runsdf()$avgyield, na.rm = T)
@@ -270,7 +270,7 @@ server <- function(input, output) {
   projectTable <- reactive({
     projectTable <- runsdf() %>% group_by(project_id) %>% 
       summarise(
-        runs = n_distinct(run),
+        runs = n_distinct(run_id),
         samples = sum(numsamples, na.rm = T),
         bases = format(sum(sumbases, na.rm = T)/1000000, 2),
         depth = mean(avgdepth, na.rm = T),
@@ -296,7 +296,7 @@ server <- function(input, output) {
   instrumentTable <- reactive({
     instrumentTable <- runsdf() %>% group_by(instrument) %>% 
       summarise(
-        runs = n_distinct(run),
+        runs = n_distinct(run_id),
         samples = sum(numsamples, na.rm = T),
         bases = format(sum(sumbases, na.rm = T)/1000000, 2),
         depth = mean(avgdepth, na.rm = T),
@@ -322,7 +322,7 @@ server <- function(input, output) {
   assayTable <- reactive({
     assayTable <- runsdf() %>% group_by(seqtype) %>% 
       summarise(
-        runs = n_distinct(run),
+        runs = n_distinct(run_id),
         samples = sum(numsamples, na.rm = T),
         bases = format(sum(sumbases, na.rm = T)/1000000, 2),
         depth = mean(avgdepth, na.rm = T),
