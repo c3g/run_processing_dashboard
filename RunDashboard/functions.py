@@ -215,7 +215,7 @@ def checkEntry(entryData, dbconfig, verbose):
                       \nEntry will be replaced with new data: "
             output += f" {newResults}"
         else:
-            addEntry(entryData)
+            addEntry(entryData, dbconfig)
             output += f"\nThe entry will be added to the database"
         return output
     except psycopg2.Error as coyote:
