@@ -97,7 +97,7 @@ def descramble_avgDepth(project_id, project_dict, data, numSamples, configSeq):
             if depth[sample].get("Alignment Metrics_mqc-generalstats-alignment_metrics-MeanCoverage") != None:
                 sumDepth += depth[sample].get("Alignment Metrics_mqc-generalstats-alignment_metrics-MeanCoverage")
             elif depth[sample].get("Alignment Metrics_mqc_generalstats_alignment_metrics_MeanCoverage") != None:
-                sumDepth += depth[sample].get("Alignment Metrics_mqc-generalstats_alignment_metrics_MeanCoverage")
+                sumDepth += depth[sample].get("Alignment Metrics_mqc_generalstats_alignment_metrics_MeanCoverage")
             else:
                 numSamples -= 1
         else:
@@ -166,27 +166,21 @@ def descramble_avgVCFDepth(project_id, project_dict, data, numSamples, configSeq
                     vcf_depth = True
                     sumVCFDepth += vcf_data[i][sample]["AVG_DP"]
 
-        
         if vcf_depth == False:
             numSamples -= 1
     avgVCFDepth = check0(sumVCFDepth, numSamples)
     return avgVCFDepth
 
 def descramble_sumBases(project_id, project_dict, data, configSeq):
-    bases = eval("data" + configSeq["bases"])
-    base_data = data['report_general_stats_data']
+    base_data = eval("data" + configSeq["bases"])
     n = len(base_data)
     sumBases = 0
-    try:
-        for sample in project_dict[project_id]:
-            for i in range(n):
-                if sample in base_data[i].keys():
-                    if base_data[i][sample].get("TotalNbCoveredBases") != None:
-                        sumBases += bases[sample].get("TotalNbCoveredBases")
+    for sample in project_dict[project_id]:
+        for i in range(n):
+            if sample in base_data[i].keys():
+                if base_data[i][sample].get("TotalNbCoveredBases") != None:
+                    sumBases += base_data[i][sample].get("TotalNbCoveredBases")
                         
-    except Exception as coyote:
-        print(coyote)
-
     return sumBases
 
 
