@@ -29,16 +29,21 @@ def runDescrambler(data):
 
 # divides run into projects
 def descramble_projects(data):
-    project_id_data = data['report_general_stats_data'][0]
+    
     project_dict = {}
     
-    for sample in project_id_data:
-        project = project_id_data[sample]["Project"]
+    project_id_data = data['report_general_stats_data']
+    n = len(project_id_data)
+    
+    for i in range(n):
+        for sample in project_id_data[i]:
+            if "Project" in project_id_data[i][sample]:
+                project = project_id_data[i][sample]["Project"]
 
-        if project not in project_dict.keys():
-            project_dict[project] = [sample]
-        else:
-            project_dict[project].append(sample)
+                if project not in project_dict.keys():
+                    project_dict[project] = [sample]
+                else:
+                    project_dict[project].append(sample)
     return project_dict
 
 # parses data for project_entry table
@@ -91,6 +96,8 @@ def descramble_avgDepth(project_id, project_dict, data, numSamples, configSeq):
         if sample in depth.keys():
             if depth[sample].get("Alignment Metrics_mqc-generalstats-alignment_metrics-MeanCoverage") != None:
                 sumDepth += depth[sample].get("Alignment Metrics_mqc-generalstats-alignment_metrics-MeanCoverage")
+            elif depth[sample].get("Alignment Metrics_mqc_generalstats_alignment_metrics_MeanCoverage") != None:
+                sumDepth += depth[sample].get("Alignment Metrics_mqc_generalstats_alignment_metrics_MeanCoverage")
             else:
                 numSamples -= 1
         else:
@@ -105,6 +112,8 @@ def descramble_avgYield(project_id, project_dict, data, numSamples, configSeq):
         if sample in yield1.keys():
             if yield1[sample].get("FastP_mqc-generalstats-fastp-yield") != None:
                 sumYield += yield1[sample].get("FastP_mqc-generalstats-fastp-yield")
+            elif yield1[sample].get("FastP_mqc_generalstats_fastp_yield") != None:
+                sumYield += yield1[sample].get("FastP_mqc_generalstats_fastp_yield")
             else:
                 numSamples -= 1
         else:
@@ -119,6 +128,8 @@ def descramble_avgQ30(project_id, project_dict, data, numSamples, configSeq):
         if sample in q30.keys():
             if q30[sample].get("FastP_mqc-generalstats-fastp-q30_rate") != None:
                 sumQ30 += q30[sample].get("FastP_mqc-generalstats-fastp-q30_rate")
+            elif q30[sample].get("FastP_mqc_generalstats_fastp_q30_rate") != None:
+                sumQ30 += q30[sample].get("FastP_mqc_generalstats_fastp_q30_rate")
             else:
                 numSamples -= 1
         else:
@@ -133,6 +144,8 @@ def descramble_avgDup(project_id, project_dict, data, numSamples, configSeq):
         if sample in dup.keys():
             if dup[sample].get("FastP_mqc-generalstats-fastp-Duplication") != None:
                 sumDup += dup[sample].get("FastP_mqc-generalstats-fastp-Duplication")
+            elif dup[sample].get("FastP_mqc_generalstats_fastp_Duplication") != None:
+                sumDup += dup[sample].get("FastP_mqc_generalstats_fastp_Duplication")
             else: numSamples -= 1
         else:
             numSamples -= 1
@@ -141,33 +154,33 @@ def descramble_avgDup(project_id, project_dict, data, numSamples, configSeq):
 
 def descramble_avgVCFDepth(project_id, project_dict, data, numSamples, configSeq):
     vcf = eval("data" + configSeq["vcf"])
+    vcf_data = data['report_general_stats_data']
+    n = len(vcf_data)
     sumVCFDepth = 0
+    
     for sample in project_dict[project_id]:
-        if sample in vcf.keys():
-            if vcf[sample].get("AVG_DP") != None:
-                sumVCFDepth += vcf[sample].get("AVG_DP")
-            else:
-                numSamples -= 1
-        else:
+        vcf_depth = False
+        for i in range(n):
+            if sample in vcf_data[i].keys():
+                if "AVG_DP" in vcf_data[i][sample]:
+                    vcf_depth = True
+                    sumVCFDepth += vcf_data[i][sample]["AVG_DP"]
+
+        if vcf_depth == False:
             numSamples -= 1
     avgVCFDepth = check0(sumVCFDepth, numSamples)
     return avgVCFDepth
 
 def descramble_sumBases(project_id, project_dict, data, configSeq):
-    bases = eval("data" + configSeq["bases"])
+    base_data = eval("data" + configSeq["bases"])
+    n = len(base_data)
     sumBases = 0
-    try:
-        for sample in project_dict[project_id]:
-            if sample in bases.keys():
-                if bases[sample].get("TotalNbCoveredBases") != None:
-                    sumBases += bases[sample].get("TotalNbCoveredBases")
-                else:
-                    pass
-            else:
-                pass
-    except Exception as coyote:
-        print(coyote)
-
+    for sample in project_dict[project_id]:
+        for i in range(n):
+            if sample in base_data[i].keys():
+                if base_data[i][sample].get("TotalNbCoveredBases") != None:
+                    sumBases += base_data[i][sample].get("TotalNbCoveredBases")
+                        
     return sumBases
 
 
