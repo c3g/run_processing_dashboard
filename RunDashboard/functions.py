@@ -178,8 +178,10 @@ def descramble_sumBases(project_id, project_dict, data, configSeq):
     for sample in project_dict[project_id]:
         for i in range(n):
             if sample in base_data[i].keys():
-                if base_data[i][sample].get("TotalNbCoveredBases") != None:
-                    sumBases += base_data[i][sample].get("TotalNbCoveredBases")
+                if base_data[i][sample].get("FastP_mqc-generalstats-fastp-yield") != None:
+                    sumBases += base_data[i][sample].get("FastP_mqc-generalstats-fastp-yield")
+                elif base_data[i][sample].get("FastP_mqc_generalstats_fastp_yield") != None:
+                    sumBases += base_data[i][sample].get("FastP_mqc_generalstats_fastp_yield")
                         
     return sumBases
 
