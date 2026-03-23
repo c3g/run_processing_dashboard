@@ -1,0 +1,47 @@
+name: Rebase main and dev and add .dev to version
+
+on:
+  workflow_run:
+    workflows: ["Tag and Release"]
+    types:
+      - completed
+  workflow_dispatch:
+
+jobs:
+  rebase:
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch' }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+          token: ${{ secrets.BOT_ACCESS_TOKEN }}
+
+      - name: Setup Git
+        run: |
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+
+      - name: Fetch all branches
+        run: git fetch --all
+
+      - name: Rebase dev with main
+        run: |
+          git checkout dev
+          git rebase origin/main
+
+      - name: Update the version to <latest>.dev
+        id: update_version
+        run: |
+          version_number=$(cat VERSION)
+          if [[ "$version_number" != *.dev ]]; then
+            echo "${version_number}.dev" > VERSION
+          fi
+
+      - name: Commit changes
+        run: |
+          git add VERSION
+          git commit -m "Dev Version update"
+          git push --force-with-lease

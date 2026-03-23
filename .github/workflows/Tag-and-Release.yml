@@ -1,0 +1,101 @@
+name: Tag and Release
+
+on:
+  pull_request:
+    types: [closed]
+    branches: ['main']
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.get_tag.outputs.version }}
+    permissions:
+      contents: write
+      packages: write
+      attestations: write
+      id-token: write
+    if: startsWith(github.event.pull_request.title, 'Release:') && github.event.pull_request.merged == true
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Git
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+
+      - name: Get tag
+        id: get_tag
+        run: |
+          git pull
+          echo "version=$(cat VERSION)" >> $GITHUB_OUTPUT
+
+      - name: Tag the commit
+        run: |
+          next_version=${{ steps.get_tag.outputs.version }}
+          git tag -a "$next_version" -m "Version $next_version"
+          git push --follow-tags
+
+  docker-publish-dashboard:
+    needs: release
+    uses: ./.github/workflows/reusable-docker-publish.yml
+    permissions:
+      contents: write
+      packages: write
+      attestations: write
+      id-token: write
+    with:
+      image_name: ${{ github.repository }}/dashboard
+      dockerfile: ./Containerfile.dashboard
+      tags: |
+        ghcr.io/${{ github.repository }}/dashboard:${{ needs.release.outputs.version }}
+        ghcr.io/${{ github.repository }}/dashboard:latest
+    secrets:
+      token: ${{ secrets.GITHUB_TOKEN }}
+
+  docker-publish-python:
+    needs: release
+    uses: ./.github/workflows/reusable-docker-publish.yml
+    permissions:
+      contents: write
+      packages: write
+      attestations: write
+      id-token: write
+    with:
+      image_name: ${{ github.repository }}/python
+      dockerfile: ./Containerfile.python
+      tags: |
+        ghcr.io/${{ github.repository }}/python:${{ needs.release.outputs.version }}
+        ghcr.io/${{ github.repository }}/python:latest
+    secrets:
+      token: ${{ secrets.GITHUB_TOKEN }}
+
+  create-release:
+    needs: [release, docker-publish-dashboard, docker-publish-python]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Create changelog diff
+        run: |
+          sed -n '/#### \[${{ needs.release.outputs.version }}\]/,/^#### /p' CHANGELOG.md | sed '$d' > release_notes.md
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.release.outputs.version }}
+          name: Release ${{ needs.release.outputs.version }}
+          body_path: ./release_notes.md
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Delete release_notes file
+        run: rm release_notes.md
