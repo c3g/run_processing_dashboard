@@ -1,0 +1,51 @@
+name: Dev Container Publish
+
+on:
+  workflow_dispatch:
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      short_sha: ${{ steps.vars.outputs.short_sha }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Get short SHA
+        id: vars
+        run: echo "short_sha=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
+
+  docker-publish-dashboard:
+    needs: prepare
+    uses: ./.github/workflows/reusable-docker-publish.yml
+    permissions:
+      contents: write
+      packages: write
+      attestations: write
+      id-token: write
+    with:
+      image_name: ${{ github.repository }}/dashboard
+      dockerfile: ./Containerfile.dashboard
+      tags: |
+        ghcr.io/${{ github.repository }}/dashboard:dev
+        ghcr.io/${{ github.repository }}/dashboard:dev-${{ needs.prepare.outputs.short_sha }}
+    secrets:
+      token: ${{ secrets.GITHUB_TOKEN }}
+
+  docker-publish-python:
+    needs: prepare
+    uses: ./.github/workflows/reusable-docker-publish.yml
+    permissions:
+      contents: write
+      packages: write
+      attestations: write
+      id-token: write
+    with:
+      image_name: ${{ github.repository }}/python
+      dockerfile: ./Containerfile.python
+      tags: |
+        ghcr.io/${{ github.repository }}/python:dev
+        ghcr.io/${{ github.repository }}/python:dev-${{ needs.prepare.outputs.short_sha }}
+    secrets:
+      token: ${{ secrets.GITHUB_TOKEN }}
