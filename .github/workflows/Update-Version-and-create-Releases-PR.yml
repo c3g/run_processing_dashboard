@@ -52,7 +52,7 @@ jobs:
           title: "Release: Candidate Version ${{ steps.update_version.outputs.version }} Pull Request"
           body: "This pull request contains the updated VERSION file with the new release version and an updated CHANGELOG.md file."
           base: main
-          assignees: paulstretenowich
-          reviewers: paulstretenowich
+          assignees: paulstretenowich,MareikeJaniak
+          reviewers: paulstretenowich,MareikeJaniak
           delete-branch: true
           labels: automated pr
