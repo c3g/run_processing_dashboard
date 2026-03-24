@@ -12,7 +12,7 @@ on:
       platforms:
         required: false
         type: string
-        default: linux/amd64,linux/arm64
+        default: linux/amd64
       dockerfile:
         required: false
         type: string
@@ -24,6 +24,9 @@ on:
     secrets:
       token:
         required: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
   docker-publish:
@@ -40,9 +43,6 @@ jobs:
 
       - name: Update package lists
         run: sudo apt-get update
-
-      - name: Install QEMU
-        uses: docker/setup-qemu-action@v3
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
