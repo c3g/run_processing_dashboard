@@ -1,0 +1,15 @@
+.git
+.github
+.DS_Store
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.swp
+AutoDeploy/
+README.md
+overview.png
+APIcall.sh
+CHANGELOG.md
+VERSION
+testData/*
+!testData/multiqc_data_3MCCDRX3.json

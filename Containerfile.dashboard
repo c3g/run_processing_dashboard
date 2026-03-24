@@ -1,31 +1,33 @@
 FROM rocker/r-ver:4.3.1
 
-LABEL maintainer="jieying.huang@gmail.com"
+LABEL maintainer="jieying.huang@gmail.com" \
+    org.opencontainers.image.title="run_processing_dashboard dashboard" \
+    org.opencontainers.image.licenses="GPL-3.0-only"
 
-RUN useradd -ms /bin/bash appuser && \
+ENV CRAN_REPO=https://cloud.r-project.org
+
+RUN useradd --create-home --shell /bin/bash appuser && \
     apt-get update && apt-get install -y --no-install-recommends \
-    sudo \
     libcurl4-gnutls-dev \
     libcairo2-dev \
     libxt-dev \
     libssl-dev \
     libssh2-1-dev \
     libxml2-dev \
-    libpq5 \
+    libpq-dev \
     # gets highcharter to work
-    libglpk-dev 
+    libglpk-dev && \
+    rm -rf /var/lib/apt/lists/*
 
-RUN R -e "install.packages(c('shiny','shinythemes','ggplot','DBI','dplyr','DT','RPostgres', 'ini', 'highcharter'))"
+RUN Rscript -e "install.packages(c('shiny','shinythemes','DBI','dplyr','DT','RPostgres','ini','highcharter'), repos=Sys.getenv('CRAN_REPO'), Ncpus=parallel::detectCores())"
 
-COPY RunDashboard/app.R /app/app.R
-COPY RunDashboard/www /app/www/
+WORKDIR /app/
 
-# Permissions for appuser
-RUN chown -R appuser:appuser /app/
+COPY --chown=appuser:appuser RunDashboard/app.R /app/app.R
+COPY --chown=appuser:appuser RunDashboard/www /app/www/
 
 # change to appuser
 USER appuser
-WORKDIR /app/
 
-ENTRYPOINT ["R", "-e", "shiny::runApp('/app/', host='0.0.0.0', port=3838)"]
+ENTRYPOINT ["Rscript", "-e", "shiny::runApp('/app/', host='0.0.0.0', port=3838)"]
 EXPOSE 3838
